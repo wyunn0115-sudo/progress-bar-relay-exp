@@ -134,24 +134,6 @@
 
     <!-- ==================== SCREEN 1: SETUP / ONBOARDING ==================== -->
     <section id="screen-start" class="fade-in space-y-6">
-      <!-- Local Backup Recovery Banner (shown when unfinished/unsaved data exists) -->
-      <div id="backup-recovery-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-950 shadow-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs sm:text-sm leading-relaxed">
-            <p class="font-bold">偵測到上次有未匯出或尚未確認存檔的實驗紀錄</p>
-            <p id="backup-recovery-meta" class="text-amber-800 mt-0.5"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="btn-recover-csv" type="button" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-semibold transition">
-              補下載備份 CSV
-            </button>
-            <button id="btn-dismiss-backup" type="button" class="px-3 py-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-medium transition">
-              忽略
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
         <!-- Header Row -->
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
@@ -508,7 +490,7 @@
         <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/70 space-y-5 mb-6">
           <div>
             <h3 class="text-sm font-bold text-slate-900">賽後簡短體驗問卷 (Post-Experiment UX Mini-Survey)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">第 1–3 題為 5 點量表（1 = 非常不同意 / 非常低，5 = 非常同意 / 非常高），填答結果將一併上傳至雲端並匯出至 CSV。</p>
+            <p class="text-xs text-slate-500 mt-0.5">第 1–3 題為 5 點量表（1 = 非常不同意 / 非常低，5 = 非常同意 / 非常高），填答結果將一併匯出至 CSV。</p>
           </div>
 
           <div class="space-y-1.5">
@@ -569,28 +551,17 @@
           </div>
         </div>
 
-        <!-- Submission Status Banner + Export / Retry / Restart -->
-        <div class="space-y-3">
-          <div id="submit-status-banner" class="hidden w-full rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border"></div>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button id="btn-submit-cloud" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-doneGreen hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
-                <span>☁️ 送出問卷並同步雲端</span>
-              </button>
-              <button id="btn-download-csv" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                匯出完整 CSV (UTF-8 BOM)
-              </button>
-              <button id="btn-retry-upload" type="button" class="hidden inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-sm transition">
-                再次嘗試雲端上傳
-              </button>
-            </div>
-            <button id="btn-restart" type="button" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
-              重新開始新受試者 (New Session)
-            </button>
-          </div>
+        <!-- Export & Restart -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-download-csv" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            匯出完整 CSV (UTF-8 BOM)
+          </button>
+          <button id="btn-restart" type="button" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
+            重新開始新受試者 (New Session)
+          </button>
         </div>
       </div>
 
@@ -724,26 +695,6 @@
   <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
   <script>
     /**
-     * 0. Cloud Sync (Google Apps Script) + Anti-Loss Guard Config
-     * Replace GAS_ENDPOINT with your deployed Web App URL ending in /exec
-     * and ensure GAS_TOKEN matches SECRET_TOKEN in Apps Script.
-     */
-    const GAS_ENDPOINT = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
-    const GAS_TOKEN = 'CHANGE_THIS_TO_A_RANDOM_TOKEN';
-    const BACKUP_KEY = 'relay_betting_backup_v1';
-
-    let hasExperimentStarted = false;
-    let hasSavedData = false;
-    let recoveredBackup = null;
-
-    window.addEventListener('beforeunload', (e) => {
-      if (hasExperimentStarted && !hasSavedData) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
-
-    /**
      * 1. Exact Nine Progress Bar Functions (Harrison et al., 2007, Table 1)
      */
     const FUNC_NAMES = [
@@ -855,11 +806,13 @@
       const schedule = [];
 
       if (mode === 'demo') {
+        // 2 Practice Trials
         schedule.push(
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
         );
 
+        // 10 Representative Core Pairs @ 5.5s
         let demoCore = [
           ['Linear', 'Fast Power'],
           ['Late Pause', 'Linear'],
@@ -883,25 +836,29 @@
         });
         demoCore = seededShuffle(demoCore, rng);
 
+        // 4 Hidden Sentinels (2 A faster, 2 B faster)
         let demoSent = [
           { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
           { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
           { trial_type: 'sentinel', func_a: 'Power',       func_b: 'Power',       nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 }
+          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 }
         ];
         demoSent = seededShuffle(demoSent, rng);
 
+        // 2 Heats x 7 Trials (5 core + 2 sentinel)
         for (let h = 0; h < 2; h++) {
           const merged = insertSentinels(demoCore.slice(h * 5, (h + 1) * 5), demoSent.slice(h * 2, (h + 1) * 2), rng);
           merged.forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
         }
       } else {
+        // FULL MODE: 3 Practice Trials
         schedule.push(
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 3800 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
         );
 
+        // 45 Core Pairs: 36 unique + 9 self-pairs
         const corePool = [];
         for (let i = 0; i < FUNC_NAMES.length; i++) {
           for (let j = i; j < FUNC_NAMES.length; j++) {
@@ -917,6 +874,7 @@
         }
         const shuffledCore = seededShuffle(corePool, rng);
 
+        // 9 Hidden Sentinels (4 A faster, 5 B faster; reversed pair gets 5 A faster, 4 B faster)
         let sentPool = [
           { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
           { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
@@ -930,12 +888,14 @@
         ];
         sentPool = seededShuffle(sentPool, rng);
 
+        // 3 Heats x 18 Trials (15 core + 3 sentinel)
         for (let h = 0; h < 3; h++) {
           const merged = insertSentinels(shuffledCore.slice(h * 15, (h + 1) * 15), sentPool.slice(h * 3, (h + 1) * 3), rng);
           merged.forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
         }
       }
 
+      // Paired A/B reversal on all non-practice trials
       return schedule.map((t, idx) => {
         if (isReversed === 1 && t.trial_type !== 'practice') {
           return {
@@ -958,9 +918,12 @@
       if (theme === 'slime') {
         return `
           <div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center">
+            <!-- Start & Finish Lines -->
             <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-slate-400/60 z-10"></div>
             <div class="absolute right-0 top-0 bottom-0 w-3 finish-checkered border-l border-slate-400 z-10"></div>
+            <!-- Solid Trail Bar -->
             <div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue"></div>
+            <!-- Calm Vector Slime Runner -->
             <div id="${prefix}-runner" class="track-runner z-20" style="left: 0%;">
               <svg id="${prefix}-svg" class="w-9 h-7 drop-shadow-xs" viewBox="0 0 36 26" fill="none">
                 <path class="runner-body" d="M4 21C4 11 10 5 18 5C26 5 32 11 32 21C32 23 30 24 18 24C6 24 4 23 4 21Z" fill="#2563EB"/>
@@ -970,15 +933,20 @@
                 <circle cx="27.6" cy="14" r="0.9" fill="#0F172A"/>
               </svg>
             </div>
+            <!-- Calm Finish Flag Badge (hidden until 100%) -->
             <span id="${prefix}-flag" class="hidden absolute right-4 z-20 px-2 py-0.5 rounded bg-doneGreen text-white text-[10px] font-bold">🏁 FINISHED</span>
           </div>
         `;
       } else if (theme === 'rocket') {
         return `
           <div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center">
+            <!-- Orbital Guide Rail -->
             <div class="absolute left-2 right-4 top-1/2 -translate-y-1/2 h-0.5 bg-slate-300 z-0"></div>
+            <!-- Docking Ring -->
             <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-9 rounded-full border-2 border-slate-500 bg-white/80 z-10"></div>
+            <!-- Clean Solid Thrust Bar -->
             <div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue relative z-10"></div>
+            <!-- Crisp Vector Rocket -->
             <div id="${prefix}-runner" class="track-runner z-20" style="left: 0%;">
               <svg id="${prefix}-svg" class="w-10 h-6" viewBox="0 0 40 24" fill="none">
                 <path class="runner-body" d="M10 7H26L35 12L26 17H10V7Z" fill="#2563EB"/>
@@ -991,11 +959,15 @@
           </div>
         `;
       } else {
+        // Potion Energy Charging
         return `
           <div class="relative h-14 flex items-center">
             <div class="relative flex-1 h-12 bg-slate-100 border-2 border-slate-700 rounded-full overflow-hidden">
+              <!-- Liquid Fill -->
               <div id="${prefix}-fill" class="track-fill bg-activeBlue"></div>
+              <!-- Static Glass Reflection Overlay -->
               <div class="absolute inset-0 glass-reflection pointer-events-none"></div>
+              <!-- Subtle Graduation Ticks (No numerals!) -->
               <div class="absolute inset-0 flex justify-evenly pointer-events-none">
                 <div class="w-px h-3 bg-slate-500/30"></div>
                 <div class="w-px h-3 bg-slate-500/30"></div>
@@ -1003,6 +975,7 @@
               </div>
               <span id="${prefix}-flag" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded-full bg-white/90 text-doneGreen text-[10px] font-bold">SEALED 100%</span>
             </div>
+            <!-- Vial Cap -->
             <div class="w-2.5 h-7 bg-slate-600 rounded-r-md -ml-0.5 shrink-0"></div>
           </div>
         `;
@@ -1020,6 +993,7 @@
       fill.style.width = `${pct}%`;
 
       if (runner) {
+        // Keep sprite neatly within track bounds (4% to 95%)
         const mappedLeft = 4 + (pct / 100) * 91;
         runner.style.left = `${mappedLeft}%`;
       }
@@ -1066,6 +1040,7 @@
       ticketsRemaining: 3,
       badges: [],
       records: [],
+      // Per-trial runtime
       animFrameId: null,
       isPlaying: false,
       controlsUnlocked: false,
@@ -1077,6 +1052,7 @@
       tabBlurCount: 0,
       actualDurA: 0,
       actualDurB: 0,
+      // Sandbox
       sbAnimId: null
     };
 
@@ -1115,18 +1091,21 @@
       }
     }
 
+    // Viewport width advisory (< 760px)
     function checkViewport() {
       document.getElementById('viewport-warning').classList.toggle('hidden', window.innerWidth >= 760);
     }
     window.addEventListener('resize', checkViewport);
     checkViewport();
 
+    // Tab blur tracking during active playback
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && state.screen === 'trial' && state.isPlaying) {
         state.tabBlurCount += 1;
       }
     });
 
+    // Setup card radio highlights
     document.querySelectorAll('input[name="visual-theme"]').forEach(r => {
       r.addEventListener('change', (e) => {
         document.querySelectorAll('.theme-card').forEach(card => {
@@ -1182,6 +1161,7 @@
       const isPractice = trial && trial.trial_type === 'practice';
       const unlocked = state.controlsUnlocked;
 
+      // Verdict buttons
       verdictButtons.forEach(btn => {
         btn.disabled = !unlocked;
         const selected = state.selectedChoice === btn.dataset.choice;
@@ -1194,6 +1174,7 @@
         }
       });
 
+      // Wager buttons
       wagerButtons.forEach(btn => {
         btn.disabled = !unlocked;
         const selected = Number(btn.dataset.wager) === state.selectedWager;
@@ -1206,6 +1187,7 @@
         }
       });
 
+      // Replay Ticket button
       const canReplay = unlocked && (isPractice || state.ticketsRemaining > 0);
       btnReplay.disabled = !canReplay;
       btnReplayCount.textContent = isPractice ? '教學免費' : `剩 ${state.ticketsRemaining} 張`;
@@ -1215,6 +1197,7 @@
         btnReplay.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium transition cursor-not-allowed';
       }
 
+      // Confirm button
       const canConfirm = unlocked && state.selectedChoice !== null;
       btnConfirm.disabled = !canConfirm;
       if (canConfirm) {
@@ -1275,6 +1258,7 @@
       setStatusBadge(elStatusA, '待機中 Waiting', 'waiting');
       setStatusBadge(elStatusB, '待機中 Waiting', 'waiting');
 
+      // Strict Sequential Relay: A runs 0->100%, instant A finishes -> B starts automatically
       animateTrack('arena-a', elStatusA, trial.func_a, trial.nominal_dur_a_ms, (durA) => {
         state.actualDurA = durA;
         animateTrack('arena-b', elStatusB, trial.func_b, trial.nominal_dur_b_ms, (durB) => {
@@ -1321,6 +1305,7 @@
       document.getElementById('practice-overlay').classList.add('hidden');
 
       const trial = state.schedule[idx];
+      // Reset bankroll to 500 & refill tickets at start of Heat 1
       const prev = idx > 0 ? state.schedule[idx - 1] : null;
       if (trial.trial_type !== 'practice' && (!prev || prev.trial_type === 'practice')) {
         state.chips = INITIAL_CHIPS;
@@ -1351,6 +1336,7 @@
         isSentinelCorrect = choice === expected ? 1 : 0;
       }
 
+      // Log record (practice trials kept separate from main stats but logged in CSV)
       state.records.push({
         participant_id: state.participant_id,
         pair_id: state.pair_id,
@@ -1378,11 +1364,10 @@
         viewport_w: window.innerWidth
       });
 
-      saveLocalBackup();
-
       if (trial.trial_type === 'practice') {
         showPracticeFeedback(trial, choice);
       } else {
+        // Main trial (Core & Sentinel): identical neutral 700ms toast + 10 chips allowance
         state.chips += ALLOWANCE_CHIPS;
         elHdrChips.textContent = state.chips;
         const overlay = document.getElementById('neutral-overlay');
@@ -1441,6 +1426,7 @@
       const hits = heatSentinels.filter(r => r.is_sentinel_correct === 1).length;
       const total = heatSentinels.length;
 
+      // Accurate sentinel calls earn +2 * wager_chips; missed earn 0
       const bonus = heatSentinels.reduce((sum, r) => sum + (r.is_sentinel_correct === 1 ? r.wager_chips * 2 : 0), 0);
       state.chips += bonus;
       state.totalBonusChips += bonus;
@@ -1474,12 +1460,11 @@
         }
       };
 
-      saveLocalBackup();
       showScreen('audit');
     }
 
     /**
-     * 8. Debrief, Researcher Diagnostics, Cloud Sync & CSV Export
+     * 8. Debrief, Researcher Diagnostics & CSV Export
      */
     function showDebrief() {
       showScreen('debrief');
@@ -1499,7 +1484,6 @@
       ).join('');
 
       renderDiagnostics(sentinels, sentHits, sentAcc);
-      saveLocalBackup();
     }
 
     function renderDiagnostics(sentinels, sentHits, sentAcc) {
@@ -1522,6 +1506,7 @@
       document.getElementById('diag-order-bias').textContent =
         `${Math.round((countA / nCore) * 100)}% / ${Math.round((countEq / nCore) * 100)}% / ${Math.round((countB / nCore) * 100)}%`;
 
+      // Per-function mean preference score on core trials (excluding self-pairs)
       const stats = {};
       FUNC_NAMES.forEach(fn => { stats[fn] = { n: 0, faster: 0, slower: 0, scoreSum: 0 }; });
       cores.forEach(r => {
@@ -1565,11 +1550,11 @@
       return el ? el.value : '';
     }
 
-    function buildCSVFromRecords(records, meta = {}) {
-      const uxEng = meta.uxEng ?? getRadioVal('ux_engagement');
-      const uxDist = meta.uxDist ?? getRadioVal('ux_distraction');
-      const uxBet = meta.uxBet ?? getRadioVal('ux_betting_focus');
-      const uxManip = meta.uxManip ?? getRadioVal('ux_manipulation_check');
+    function downloadCSV() {
+      const uxEng = getRadioVal('ux_engagement');
+      const uxDist = getRadioVal('ux_distraction');
+      const uxBet = getRadioVal('ux_betting_focus');
+      const uxManip = getRadioVal('ux_manipulation_check');
 
       const headers = [
         'participant_id', 'pair_id', 'is_reversed_pair', 'mode', 'visual_theme',
@@ -1586,12 +1571,11 @@
       const esc = (v) => {
         if (v === null || v === undefined) return '';
         const s = String(v);
-        return /[",
-]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
 
       const rows = [headers.join(',')];
-      records.forEach(r => {
+      state.records.forEach(r => {
         const line = [
           r.participant_id, r.pair_id, r.is_reversed_pair, r.mode, r.visual_theme,
           r.heat_num, r.trial_index, r.trial_type,
@@ -1607,154 +1591,15 @@
         rows.push(line.map(esc).join(','));
       });
 
-      return rows.join('
-');
-    }
-
-    function triggerCSVDownload(csvText, filename) {
-      const blob = new Blob(['﻿' + csvText], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `Relay_Betting_${state.participant_id}_${state.pair_id}_${state.visual_theme}_${state.mode}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      hasSavedData = true;
-    }
-
-    function downloadCSV() {
-      const csvText = buildCSVFromRecords(state.records);
-      const filename = `Relay_Betting_${state.participant_id}_${state.pair_id}_${state.visual_theme}_${state.mode}.csv`;
-      triggerCSVDownload(csvText, filename);
-    }
-
-    function saveLocalBackup() {
-      try {
-        localStorage.setItem(BACKUP_KEY, JSON.stringify({
-          participant_id: state.participant_id,
-          pair_id: state.pair_id,
-          is_reversed_pair: state.is_reversed_pair,
-          mode: state.mode,
-          visual_theme: state.visual_theme,
-          chips: state.chips,
-          totalBonusChips: state.totalBonusChips,
-          badges: state.badges,
-          records: state.records,
-          savedAt: new Date().toISOString()
-        }));
-      } catch (_) {}
-    }
-
-    function setSubmitBanner(type, text) {
-      const banner = document.getElementById('submit-status-banner');
-      const retryBtn = document.getElementById('btn-retry-upload');
-      if (!banner) return;
-      banner.classList.remove(
-        'hidden',
-        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
-        'bg-amber-50', 'border-amber-200', 'text-amber-900'
-      );
-      if (type === 'ok') {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-        retryBtn?.classList.add('hidden');
-      } else {
-        banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-        retryBtn?.classList.remove('hidden');
-      }
-      banner.textContent = text;
-    }
-
-    function generateCompletionCode(records) {
-      const base = `${state.participant_id}|${state.pair_id}|${records.length}|${state.chips}`;
-      return 'REF-' + hashString(base).toString(36).toUpperCase().slice(0, 6);
-    }
-
-    async function submitToGoogleSheet() {
-      saveLocalBackup();
-      const btnSubmit = document.getElementById('btn-submit-cloud');
-      if (btnSubmit) {
-        btnSubmit.disabled = true;
-        btnSubmit.textContent = '上傳中 (8s 逾時降級)...';
-      }
-
-      const sentinels = state.records.filter(r => r.trial_type === 'sentinel');
-      const sentHits = sentinels.filter(r => r.is_sentinel_correct === 1).length;
-      const sentAcc = sentinels.length ? (sentHits / sentinels.length).toFixed(2) : '1.00';
-      const completionCode = generateCompletionCode(state.records);
-
-      const payload = {
-        token: GAS_TOKEN,
-        meta: {
-          participant_id: state.participant_id,
-          pair_id: state.pair_id,
-          mode: state.mode,
-          visual_theme: state.visual_theme,
-          chips: state.chips,
-          totalBonusChips: state.totalBonusChips,
-          sentinel_acc: sentAcc,
-          completion_code: completionCode,
-          ux: {
-            engagement: getRadioVal('ux_engagement'),
-            distraction: getRadioVal('ux_distraction'),
-            betting_focus: getRadioVal('ux_betting_focus'),
-            manipulation_check: getRadioVal('ux_manipulation_check')
-          }
-        },
-        trials: state.records
-      };
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
-
-      try {
-        if (!GAS_ENDPOINT || GAS_ENDPOINT.includes('YOUR_DEPLOYMENT_ID')) {
-          throw new Error('GAS_ENDPOINT not configured');
-        }
-        await fetch(GAS_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        hasSavedData = true;
-        setSubmitBanner(
-          'ok',
-          `✓ 已送出至雲端試算表（完賽驗證碼：${completionCode}；no-cors 模式下無法驗證伺服器回傳碼，建議仍下載一份 CSV 備份）。`
-        );
-      } catch (err) {
-        clearTimeout(timer);
-        downloadCSV();
-        hasSavedData = true;
-        setSubmitBanner(
-          'fallback',
-          `⚠ 雲端上傳逾時或失敗（${err.message || 'Network Error'}），已自動降級下載 CSV 備份（驗證碼：${completionCode}），請回傳此檔案或按「再次嘗試雲端上傳」。`
-        );
-      } finally {
-        if (btnSubmit) {
-          btnSubmit.disabled = false;
-          btnSubmit.innerHTML = '<span>☁️ 送出問卷並同步雲端</span>';
-        }
-      }
-    }
-
-    function initBackupRecoveryBanner() {
-      try {
-        const raw = localStorage.getItem(BACKUP_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.records) || parsed.records.length === 0) return;
-        recoveredBackup = parsed;
-        const metaEl = document.getElementById('backup-recovery-meta');
-        if (metaEl) {
-          const dt = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString('zh-TW') : '先前時段';
-          metaEl.textContent = `編號 ${parsed.participant_id || '-'}（配對 ${parsed.pair_id || '-'}）· 已記錄 ${parsed.records.length} 場 · 最後暂存：${dt}`;
-        }
-        document.getElementById('backup-recovery-banner')?.classList.remove('hidden');
-      } catch (_) {}
+      URL.revokeObjectURL(url);
     }
 
     /**
@@ -1872,11 +1717,7 @@
       state.records = [];
       state.schedule = generateSchedule(state.pair_id, state.is_reversed_pair, state.mode);
 
-      hasExperimentStarted = true;
-      hasSavedData = false;
-      document.getElementById('submit-status-banner')?.classList.add('hidden');
-      document.getElementById('btn-retry-upload')?.classList.add('hidden');
-
+      // Build dual tracks for selected theme
       const meta = THEME_META[state.visual_theme];
       document.getElementById('arena-theme-label').textContent = meta.title;
       document.getElementById('label-a').textContent = meta.unitA;
@@ -1916,37 +1757,15 @@
       advanceAfterTrial(state.schedule[state.currentIdx]);
     });
 
-    document.getElementById('btn-submit-cloud').addEventListener('click', submitToGoogleSheet);
-    document.getElementById('btn-retry-upload').addEventListener('click', submitToGoogleSheet);
     document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
-
-    document.getElementById('btn-recover-csv').addEventListener('click', () => {
-      if (!recoveredBackup || !Array.isArray(recoveredBackup.records)) return;
-      const csvText = buildCSVFromRecords(recoveredBackup.records);
-      const pid = recoveredBackup.participant_id || 'P_RECOVER';
-      const pair = recoveredBackup.pair_id || 'G00';
-      const theme = recoveredBackup.visual_theme || 'slime';
-      const mode = recoveredBackup.mode || 'demo';
-      triggerCSVDownload(csvText, `Relay_Betting_RECOVER_${pid}_${pair}_${theme}_${mode}.csv`);
-    });
-
-    document.getElementById('btn-dismiss-backup').addEventListener('click', () => {
-      try { localStorage.removeItem(BACKUP_KEY); } catch (_) {}
-      recoveredBackup = null;
-      document.getElementById('backup-recovery-banner')?.classList.add('hidden');
-    });
 
     document.getElementById('btn-restart').addEventListener('click', () => {
       stopAnimation();
-      hasExperimentStarted = false;
-      hasSavedData = false;
       document.querySelectorAll('input[name^="ux_"]').forEach(r => { r.checked = false; });
-      document.getElementById('submit-status-banner')?.classList.add('hidden');
-      document.getElementById('btn-retry-upload')?.classList.add('hidden');
       showScreen('start');
-      initBackupRecoveryBanner();
     });
 
+    // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       if (state.screen !== 'trial') return;
       const pOpen = !document.getElementById('practice-overlay').classList.contains('hidden');
@@ -1967,7 +1786,6 @@
     });
 
     initSandbox();
-    initBackupRecoveryBanner();
   </script>
 </body>
 </html>
