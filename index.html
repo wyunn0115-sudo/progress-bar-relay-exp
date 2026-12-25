@@ -1,691 +1,1555 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>短跑接力賽／能量充能 | Sprint Relay &amp; Energy Charging — 進度條時間知覺實驗 Demo</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            labBg: '#F5F7FA',
-            labNavy: '#1E293B',
-            activeBlue: '#2563EB',
-            doneGreen: '#16A34A',
-            chipAmber: '#D97706',
-          }
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>女巫魔藥接力 | Witch Potion Relay — 進度條時間知覺實驗 Progress Bar Time Perception</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --ink: #2A1B45;
+        --muted: #6E6188;
+        --line: #E4DBF2;
+        --soft: #F7F3FD;
+        --violet: #6D28D9;
+        --violet-d: #5B21B6;
+        --gold: #B45309;
+        --green: #15803D
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+    }
+
+    body {
+        font-family: "Inter", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
+        color: var(--ink);
+        background: #F1ECF9;
+        min-height: 100vh;
+        line-height: 1.55
+    }
+
+    .hidden {
+        display: none !important
+    }
+
+    .en {
+        font-size: .82em;
+        font-weight: 500;
+        opacity: .72
+    }
+
+    .block .en, label.field .en {
+        display: block
+    }
+
+    header {
+        background: linear-gradient(120deg, #1E1036, #3B1D6E);
+        color: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 30
+    }
+
+    .bar {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px
+    }
+
+    .brand h1 {
+        font-size:16px
+    }
+
+    .brand p {
+        font-size: 11px;
+        color: #C4B5E8
+    }
+
+    #header-status {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        font-weight: 600
+    }
+
+    .pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18)
+    }
+
+    .pill.gold {
+        background: #92400E
+    }
+
+    #viewport-warning {
+        background: #FEF3C7;
+        color: #78350F;
+        padding: 8px 20px;
+        font-size: 12px;
+        text-align: center
+    }
+
+    main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 28px 16px 48px
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(59, 29, 110, .08);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 20px
+    }
+
+    h2 {
+        font-size: 22px;
+        line-height:1.35
+    }
+
+    h3 {
+        font-size: 15px
+    }
+
+    .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px
+    }
+
+    .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--violet);
+        background: #EDE4FF;
+        padding: 3px 10px;
+        border-radius: 8px;
+        margin-bottom: 8px
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .divider {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+        margin-bottom: 20px
+    }
+
+    .panel {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 20px;
+        font-size: 14px
+    }
+
+    .panel p {
+        margin-bottom:8px
+    }
+
+    .panel p:last-child {
+        margin-bottom: 0
+    }
+
+    kbd {
+        font-family: monospace;
+        background: #fff;
+        border: 1px solid #CDBFE6;
+        border-radius: 5px;
+        padding: 0 6px
+    }
+
+    .grid {
+        display: grid;
+        gap: 14px;
+        margin-bottom:20px
+    }
+
+    .g2 {
+        grid-template-columns:1fr 1fr
+    }
+
+    .g3 {
+        grid-template-columns:repeat(3, 1fr)
+    }
+
+    .g5 {
+        grid-template-columns: repeat(5, 1fr)
+    }
+
+    label.field {
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px
+    }
+
+    input[type=text], select {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #CDBFE6;
+        border-radius: 12px;
+        font: inherit;
+        font-weight: 500;
+        background: #fff;
+        color: var(--ink)
+    }
+
+    input {
+        accent-color: var(--violet)
+    }
+
+    :focus-visible {
+        outline: 3px solid #A78BFA;
+        outline-offset: 2px
+    }
+
+    .section-title {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 10px
+    }
+
+    .mode {
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        display: block
+    }
+
+    .mode.selected {
+        border-color: var(--violet);
+        background: var(--soft)
+    }
+
+    .mode p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px
+    }
+
+    button {
+        font-family: inherit;
+        cursor: pointer;
+        border-radius: 12px;
+        border: 2px solid #CDBFE6;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 16px;
+        line-height: 1.35
+    }
+
+    button:hover:not(:disabled) {
+        border-color: var(--violet)
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+        background: #F0EEF4;
+        border-color: #E3E0EA;
+        color: #A29DAE
+    }
+
+    button.primary {
+        background: var(--violet);
+        border-color: var(--violet);
+        color: #fff;
+        padding: 12px 26px
+    }
+
+    button.primary:hover:not(:disabled) {
+        background: var(--violet-d)
+    }
+
+    button.primary:disabled {
+        background: #E3E0EA;
+        border-color: #E3E0EA;
+        color: #A29DAE
+    }
+
+    button.green {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff
+    }
+
+    .verdict-btn.selected {
+        border-color: var(--violet);
+        background: #EDE4FF;
+        color: var(--violet-d)
+    }
+
+    .wager-btn.selected {
+        border-color: var(--gold);
+        background: #FEF3C7;
+        color: #78350F
+    }
+
+    .arena {
+        max-width: 600px;
+        margin: 0 auto
+    }
+
+    .lane {
+        margin:22px 0
+    }
+
+    .lane .row {
+        margin-bottom: 8px;
+        font-weight: 700
+    }
+
+    .status {
+        font-size: 12px;
+        padding: 2px 10px;
+        border-radius: 8px;
+        background: #EFEBF6;
+        color: var(--muted)
+    }
+
+    .tube-row {
+        display: flex;
+        align-items: center;
+        height: 56px
+    }
+
+    .tube {
+        position: relative;
+        flex: 1;
+        height: 48px;
+        background: #F4F1FA;
+        border: 2px solid #3B2A5C;
+        border-radius: 999px;
+        overflow: hidden
+    }
+
+    .track-fill {
+        height: 100%;
+        width: 0;
+        background: #7C3AED;
+        will-change: width
+    }
+
+    .track-fill.done {
+        background: #16A34A
+    }
+
+    .glass {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, .08) 42%, transparent 55%)
+    }
+
+    .flag {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, .93);
+        color: var(--green);
+        border-radius: 999px;
+        padding: 1px 9px;
+        font-size: 11px;
+        font-weight: 700
+    }
+
+    .cork {
+        width: 11px;
+        height: 30px;
+        background: #8B5E34;
+        border-radius: 0 7px 7px 0;
+        margin-left: -2px
+    }
+
+    .controls {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        margin-top: 16px
+    }
+
+    .wagers {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: stretch;
+        flex-wrap: wrap
+    }
+
+    .wagers .wager-btn {
+        flex: 1;
+        min-width: 90px
+    }
+
+    .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, .97);
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        gap: 8px
+    }
+
+    .badge-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700
+    }
+
+    .good {
+        background: #DCFCE7;
+        color:var(--green)
+    }
+
+    .warn {
+        background: #FEF3C7;
+        color: var(--gold)
+    }
+
+    .center {
+        text-align: center
+    }
+
+    .stat {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        font-size: 12px;
+        color: var(--muted)
+    }
+
+    .stat b {
+        display: block;
+        font-size: 20px;
+        color: var(--ink);
+        margin-top: 4px
+    }
+
+    .g5 .stat b {
+        font-size: 14px
+    }
+
+    .banner {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: var(--soft)
+    }
+
+    .banner.ok {
+        background: #ECFDF5;
+        border-color: #A7F3D0;
+        color: #065F46
+    }
+
+    .banner.err {
+        background: #FFFBEB;
+        border-color: #FDE68A;
+        color: #78350F
+    }
+
+    .q {
+        margin-top: 14px;
+        font-size:14px
+    }
+
+    .q .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 6px
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px
+    }
+
+    .chip {
+        background: #FEF3C7;
+        border: 1px solid #FDE68A;
+        color: #78350F;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px
+    }
+
+    details summary {
+        cursor: pointer;
+        font-weight: 700
+    }
+
+    .scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px
+    }
+
+    th, td {
+        padding: 8px 10px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap
+    }
+
+    #modal-sandbox {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(30, 16, 54, .6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px
+    }
+
+    #modal-sandbox .card {
+        width: 100%;
+        max-width: 640px;
+        max-height: 92vh;
+        overflow-y: auto;
+        margin: 0
+    }
+
+    #sb-svg-plot {
+        width: 200px;
+        height: 136px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px
+    }
+
+    @media (max-width: 640px) {
+        .g2, .g3 {
+            grid-template-columns:1fr
         }
-      }
+
+        .g5 {
+            grid-template-columns:1fr 1fr
+        }
+
+        .card {
+            padding:18px
+        }
+
+        header {
+            position: static
+        }
     }
-  </script>
-  <style>
-    body { background-color: #F5F7FA; color: #1E293B; }
-    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .relay-track-outer { width: 100%; max-width: 600px; margin: 0 auto; }
-    .finish-checkered {
-      background-image:
-        linear-gradient(45deg, #334155 25%, transparent 25%),
-        linear-gradient(-45deg, #334155 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #334155 75%),
-        linear-gradient(-45deg, transparent 75%, #334155 75%);
-      background-size: 10px 10px;
-      background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
-      background-color: #F8FAFC;
-    }
-    .glass-reflection {
-      background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 42%, rgba(255,255,255,0) 55%);
-    }
-    .track-runner {
-      position: absolute; top: 50%; transform: translate(-50%, -50%);
-      will-change: left; pointer-events: none;
-    }
-    .track-fill { height: 100%; width: 0%; will-change: width; }
-  </style>
+    </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-blue-100">
-
-  <header class="bg-labNavy text-white shadow-sm sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-activeBlue flex items-center justify-center font-bold text-xs tracking-wider shadow-inner">UI</div>
-        <div>
-          <h1 class="text-sm sm:text-base font-semibold tracking-tight leading-tight">
-            短跑接力賽／能量充能 <span class="text-slate-300 font-normal hidden sm:inline">| Sprint Relay &amp; Energy Charging</span>
-          </h1>
-          <p class="text-[11px] text-slate-400 leading-tight">Harrison et al. (UIST '07) 方案二 · 視覺換皮＋重播券與信心下注實驗</p>
-        </div>
-      </div>
-
-      <div id="header-status" class="hidden items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-        <span id="hdr-phase" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium">教學賽 Practice</span>
-        <span id="hdr-heat" class="hidden md:inline text-slate-200 font-medium">回合 1/2</span>
-        <span id="hdr-trial" class="text-slate-200 font-medium">第 1/7 場</span>
-        <span class="px-2.5 py-1 rounded-md bg-amber-600/90 text-white font-semibold flex items-center gap-1">
-          <span>🪙</span><span id="hdr-chips">500</span>
-        </span>
-        <span class="px-2.5 py-1 rounded-md bg-slate-700 text-slate-100 font-semibold flex items-center gap-1 border border-slate-600">
-          <span>🎟️</span><span id="hdr-tickets">3</span>
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <div id="viewport-warning" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs sm:text-sm">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <span>目前視窗寬度小於 760px。正式施測建議使用桌機或平板橫向瀏覽（本 Demo 仍可正常操作）。</span>
-      <button type="button" onclick="document.getElementById('viewport-warning').classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-medium shrink-0 px-2 py-0.5 rounded hover:bg-amber-100">關閉</button>
-    </div>
-  </div>
-
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col justify-center">
-
-    <!-- SCREEN 1: START -->
-    <section id="screen-start" class="fade-in space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
-          <div>
-            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-activeBlue bg-blue-50 px-2.5 py-1 rounded-md mb-2">
-              Plan 2 · Visual Reskin + Virtual Confidence Betting + Auto Sheets Sync
-            </span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">歡迎擔任現場主審裁判：接力計時賽與信心下注</h2>
-            <p class="text-sm text-slate-500 mt-1">Relay Time-Perception Arena · Strict Sequential Playback</p>
-          </div>
-          <button id="btn-open-sandbox" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium transition">
-            曲線與主題預覽器
-          </button>
-        </div>
-
-        <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200/70 space-y-2 text-sm text-slate-700 leading-relaxed mb-6">
-          <p class="font-semibold text-slate-900">裁判規則說明 (Referee Protocol)</p>
-          <p>每場賽事採<strong>嚴格串聯接力</strong>：<strong>選手 A</strong> 完成 100% 後，<strong>選手 B</strong> 才會自動出發。完成後請選出體感較快者並押注 <strong>10 / 25 / 50 籌碼</strong>。</p>
-          <p class="text-xs text-slate-500">快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">←</kbd> A · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">↓</kbd> 平手 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">→</kbd> B · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">1</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">2</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">3</kbd> 籌碼 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">R</kbd> 重播 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">Enter</kbd> 鎖定</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div>
-            <label for="input-pid" class="block text-xs font-semibold text-slate-700 mb-1.5">受試者編號 participant_id</label>
-            <input id="input-pid" type="text" value="P01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-activeBlue" />
-          </div>
-          <div>
-            <label for="input-pairid" class="block text-xs font-semibold text-slate-700 mb-1.5">反平衡配對組 pair_id</label>
-            <input id="input-pairid" type="text" value="G01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-activeBlue" />
-          </div>
-          <div>
-            <label for="select-order" class="block text-xs font-semibold text-slate-700 mb-1.5">成對順序反平衡 is_reversed_pair</label>
-            <select id="select-order" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-activeBlue">
-              <option value="0">原始順序 (Standard A→B)</option>
-              <option value="1">反轉順序 (Reversed B→A)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="mb-6">
-          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇視覺換皮主題</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <label data-theme-card="slime" class="theme-card cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition">
-              <div class="flex items-center gap-2 mb-1">
-                <input type="radio" name="visual-theme" value="slime" checked class="accent-activeBlue w-4 h-4" />
-                <span class="font-bold text-slate-900 text-sm">史萊姆短跑接力</span>
-              </div>
-              <p class="text-xs text-slate-600">極簡雙賽道與起終點線。</p>
-            </label>
-            <label data-theme-card="rocket" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
-              <div class="flex items-center gap-2 mb-1">
-                <input type="radio" name="visual-theme" value="rocket" class="accent-activeBlue w-4 h-4" />
-                <span class="font-bold text-slate-900 text-sm">火箭軌道推進</span>
-              </div>
-              <p class="text-xs text-slate-600">發射台至對接環水平軌道。</p>
-            </label>
-            <label data-theme-card="potion" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
-              <div class="flex items-center gap-2 mb-1">
-                <input type="radio" name="visual-theme" value="potion" class="accent-activeBlue w-4 h-4" />
-                <span class="font-bold text-slate-900 text-sm">魔藥能量充能</span>
-              </div>
-              <p class="text-xs text-slate-600">實驗室水平玻璃管液面充能。</p>
-            </label>
-          </div>
-        </div>
-
-        <div class="mb-6">
-          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇施測模式</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label id="card-mode-demo" class="cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="exp-mode" value="demo" checked class="accent-activeBlue w-4 h-4" />
-                  <span class="font-bold text-slate-900 text-sm sm:text-base">快速體驗 Demo 模式</span>
+<body>
+    <header>
+        <div class="bar">
+            <div class="brand">
+                <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                    <ellipse cx="18" cy="28" rx="16" ry="4.5" fill="#A78BFA"/>
+                    <path d="M8 27 Q15 19 17 6 Q22 7 28 11 Q23 11 23 13 L28 27 Q18 31 8 27Z" fill="#C4B5FD"/>
+                    <path d="M11 23 Q18 26 26 22 L27 25 Q18 29 9.5 26Z" fill="#F59E0B"/>
+                </svg>
+                <div>
+                    <h1>
+                        女巫魔藥接力 
+                        <span class="en">Witch Potion Relay</span>
+                    </h1>
+                    <p>進度條時間知覺實驗 · Progress bar time-perception study · Harrison et al. (UIST '07)</p>
                 </div>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-activeBlue text-white">14 場主賽</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-2">2 場教學 + 2 回合 × 7 場，適合快速測試 Google 試算表收案。</p>
-            </label>
-            <label id="card-mode-full" class="cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="exp-mode" value="full" class="accent-activeBlue w-4 h-4" />
-                  <span class="font-bold text-slate-900 text-sm sm:text-base">完整正式實驗模式</span>
-                </div>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">54 場主賽</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-2">3 場教學 + 3 回合 × 18 場（完整 45 配對 + 9 哨兵）。</p>
-            </label>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-          <p class="text-xs text-slate-400">作答自動暫存至 localStorage；完賽自動上傳 Google 試算表，失敗降級下載 CSV。</p>
-          <button id="btn-start-exp" type="button" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition">
-            進入賽場擔任裁判 →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 2: TRIAL -->
-    <section id="screen-trial" class="hidden fade-in">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8 relative overflow-hidden">
-        <div id="neutral-overlay" class="hidden absolute inset-0 bg-white/95 z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
-          <div class="w-12 h-12 rounded-full bg-emerald-100 text-doneGreen flex items-center justify-center mb-3 text-xl font-bold">✓</div>
-          <p class="text-lg font-bold text-slate-800">判決與籌碼已封存，裁判津貼 +10 籌碼</p>
-          <p class="text-xs text-slate-500 mt-1">已同步寫入本機暫存備份</p>
-        </div>
-
-        <div id="practice-overlay" class="hidden absolute inset-0 bg-white/95 z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
-          <div id="practice-icon" class="w-12 h-12 rounded-full flex items-center justify-center mb-3 text-xl font-bold"></div>
-          <h3 id="practice-title" class="text-lg font-bold text-slate-900"></h3>
-          <p id="practice-detail" class="text-sm text-slate-600 mt-2 max-w-md leading-relaxed"></p>
-          <button id="btn-practice-next" type="button" class="mt-6 px-6 py-2.5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white text-sm font-semibold transition">繼續下一場 →</button>
-        </div>
-
-        <div class="relay-track-outer flex items-center justify-between text-xs text-slate-500 mb-4 pb-2 border-b border-slate-100">
-          <span id="arena-theme-label" class="font-semibold text-slate-700">史萊姆短跑接力</span>
-          <span class="text-slate-400">串聯接力：A 完成 100% 後 B 自動出發</span>
-        </div>
-
-        <div class="relay-track-outer space-y-6 my-4">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span id="label-a" class="text-sm sm:text-base font-bold text-slate-800">選手 A</span>
-              <span id="status-a" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中</span>
             </div>
-            <div id="track-container-a"></div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span id="label-b" class="text-sm sm:text-base font-bold text-slate-800">選手 B</span>
-              <span id="status-b" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中</span>
+            <div id="header-status" class="hidden">
+                <span id="hdr-phase" class="pill"></span>
+                <span id="hdr-heat" class="pill"></span>
+                <span id="hdr-trial" class="pill"></span>
+                <span class="pill gold">
+                    🪙 
+                    <span id="hdr-chips">500</span>
+                    <span class="en">籌碼 Chips</span>
+                </span>
+                <span class="pill">
+                    🎟️ 
+                    <span id="hdr-tickets">3</span>
+                    <span class="en">重播券 Replays</span>
+                </span>
             </div>
-            <div id="track-container-b"></div>
-          </div>
         </div>
+    </header>
 
-        <div class="relay-track-outer mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <p id="lock-hint" class="text-xs text-slate-500">請完整觀看 A 與 B 接力抵達終點後再進行判決與下注</p>
-          <button id="btn-replay" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium cursor-not-allowed">
-            <span>🎟️ 使用重播券重看</span>
-            <span id="btn-replay-count" class="px-1.5 py-0.5 rounded bg-white/80 text-xs font-semibold">剩 3 張</span>
-          </button>
-        </div>
-
-        <div class="relay-track-outer mt-5 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button type="button" data-choice="A" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">← A 選手較快</button>
-            <button type="button" data-choice="Equal" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">↓ 平手 (Equal)</button>
-            <button type="button" data-choice="B" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">→ B 選手較快</button>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 pt-1">
-            <div class="grid grid-cols-3 gap-2 flex-1">
-              <button type="button" data-wager="10" data-level="low" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 10 [1]</button>
-              <button type="button" data-wager="25" data-level="medium" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 25 [2]</button>
-              <button type="button" data-wager="50" data-level="high" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 50 [3]</button>
-            </div>
-            <button id="btn-confirm" type="button" disabled class="sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed">鎖定判決與下注</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: AUDIT -->
-    <section id="screen-audit" class="hidden fade-in">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-10 max-w-2xl mx-auto text-center">
-        <h2 id="audit-heading" class="text-2xl font-bold text-slate-900">第 1 回合賽事完成！</h2>
-        <div class="grid grid-cols-3 gap-3 my-6">
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500">攝影抽檢命中</p>
-            <p id="audit-hit-rate" class="text-2xl font-bold text-activeBlue mt-1">0 / 0</p>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500">2× 獎金派發</p>
-            <p id="audit-bonus" class="text-2xl font-bold text-doneGreen mt-1">+0 🪙</p>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500">目前總籌碼</p>
-            <p id="audit-total-chips" class="text-2xl font-bold text-chipAmber mt-1">500 🪙</p>
-          </div>
-        </div>
-        <p id="audit-badge-name" class="text-sm font-bold text-slate-900 mb-2"></p>
-        <p id="audit-refill-note" class="text-xs text-slate-500 mb-6"></p>
-        <button id="btn-next-heat" type="button" class="px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base transition">進入下一回合 →</button>
-      </div>
-    </section>
-
-    <!-- SCREEN 4: DEBRIEF -->
-    <section id="screen-debrief" class="hidden fade-in space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
-          <div>
-            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-doneGreen bg-emerald-50 px-2.5 py-1 rounded-md mb-2">Session Complete</span>
-            <h2 class="text-2xl font-bold text-slate-900">感謝您完成本次裁判評測任務！</h2>
-          </div>
-          <div class="text-right">
-            <p class="text-xs text-slate-500">裁判榮譽稱號</p>
-            <p id="debrief-rank" class="text-lg font-bold text-activeBlue">-</p>
-          </div>
-        </div>
-
-        <!-- Upload Status Banner -->
-        <div id="upload-status-box" class="rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-slate-200 text-slate-700">
-          <span id="upload-status-text">正在自動上傳至 Google 試算表...</span>
-          <button id="btn-retry-upload" type="button" class="hidden px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">重新上傳</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500">最終虛擬籌碼</p>
-            <p id="debrief-chips" class="text-2xl font-bold text-chipAmber mt-1">500 🪙</p>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 sm:col-span-2">
-            <p class="text-xs text-slate-500 mb-2">獲得徽章</p>
-            <div id="debrief-badges" class="flex flex-wrap gap-2"></div>
-          </div>
-        </div>
-
-        <!-- UX Survey -->
-        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/70 space-y-4 mb-6">
-          <h3 class="text-sm font-bold text-slate-900">賽後簡短體驗問卷</h3>
-          <div class="space-y-1 text-sm">
-            <p>1. 整體趣味性與投入度 (1–5)</p>
-            <div class="flex gap-4">
-              <label><input type="radio" name="ux_engagement" value="1"> 1</label>
-              <label><input type="radio" name="ux_engagement" value="2"> 2</label>
-              <label><input type="radio" name="ux_engagement" value="3"> 3</label>
-              <label><input type="radio" name="ux_engagement" value="4"> 4</label>
-              <label><input type="radio" name="ux_engagement" value="5"> 5</label>
-            </div>
-          </div>
-          <div class="space-y-1 text-sm">
-            <p>2. 視覺干擾檢核 (1 = 完全不干擾, 5 = 非常干擾)</p>
-            <div class="flex gap-4">
-              <label><input type="radio" name="ux_distraction" value="1"> 1</label>
-              <label><input type="radio" name="ux_distraction" value="2"> 2</label>
-              <label><input type="radio" name="ux_distraction" value="3"> 3</label>
-              <label><input type="radio" name="ux_distraction" value="4"> 4</label>
-              <label><input type="radio" name="ux_distraction" value="5"> 5</label>
-            </div>
-          </div>
-          <div class="space-y-1 text-sm">
-            <p>3. 策略專注度 (1–5)</p>
-            <div class="flex gap-4">
-              <label><input type="radio" name="ux_betting_focus" value="1"> 1</label>
-              <label><input type="radio" name="ux_betting_focus" value="2"> 2</label>
-              <label><input type="radio" name="ux_betting_focus" value="3"> 3</label>
-              <label><input type="radio" name="ux_betting_focus" value="4"> 4</label>
-              <label><input type="radio" name="ux_betting_focus" value="5"> 5</label>
-            </div>
-          </div>
-          <div class="space-y-1 text-sm">
-            <p>4. 操弄檢核：主賽中約有多少比例兩位選手耗時完全相同？</p>
-            <div class="flex flex-wrap gap-3">
-              <label><input type="radio" name="ux_manipulation_check" value="幾乎沒有"> 幾乎沒有</label>
-              <label><input type="radio" name="ux_manipulation_check" value="約一半"> 約一半</label>
-              <label><input type="radio" name="ux_manipulation_check" value="大部分其實都一樣"> 大部分其實都一樣</label>
-              <label><input type="radio" name="ux_manipulation_check" value="不確定"> 不確定</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-submit-cloud" type="button" class="px-5 py-3 rounded-xl bg-doneGreen hover:bg-emerald-700 text-white font-semibold text-sm transition">
-              重新送出至 Google 試算表
-            </button>
-            <button id="btn-download-csv" type="button" class="px-5 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm transition">
-              匯出本機 CSV 備份
-            </button>
-          </div>
-          <button id="btn-restart" type="button" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
-            重新開始新受試者
-          </button>
-        </div>
-      </div>
-
-      <details class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden" open>
-        <summary class="px-6 py-4 cursor-pointer font-semibold text-slate-800">研究員診斷儀表板</summary>
-        <div class="px-6 pb-6 pt-3 border-t border-slate-100 space-y-4">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
-            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">哨兵題正確率</p><p id="diag-sentinel" class="font-bold">-</p></div>
-            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">總獎金 / 總籌碼</p><p id="diag-chips" class="font-bold">-</p></div>
-            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">已使用重播券</p><p id="diag-replays" class="font-bold">0</p></div>
-            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">平均下注</p><p id="diag-wager" class="font-bold">-</p></div>
-            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">順序偏誤</p><p id="diag-order-bias" class="font-bold">-</p></div>
-          </div>
-          <div class="overflow-x-auto border rounded-xl">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-600 border-b">
-                <tr>
-                  <th class="py-2 px-3">排名</th><th class="py-2 px-3">函數</th><th class="py-2 px-3 text-right">次數</th>
-                  <th class="py-2 px-3 text-right">較快</th><th class="py-2 px-3 text-right">較慢</th><th class="py-2 px-3 text-right">平均偏好</th>
-                </tr>
-              </thead>
-              <tbody id="diag-ranking-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-    </section>
-  </main>
-
-  <!-- SANDBOX MODAL -->
-  <div id="modal-sandbox" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border w-full max-w-2xl p-6 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h3 class="font-bold text-slate-900">曲線與主題預覽器</h3>
-        <button id="btn-close-sandbox" type="button" class="text-slate-400 hover:text-slate-700">✕</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        <select id="sb-func" class="px-3 py-2 rounded-xl border text-sm bg-white"></select>
-        <select id="sb-theme" class="px-3 py-2 rounded-xl border text-sm bg-white">
-          <option value="slime">史萊姆短跑接力</option>
-          <option value="rocket">火箭軌道推進</option>
-          <option value="potion">魔藥能量充能</option>
-        </select>
-      </div>
-      <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border mb-4">
-        <svg id="sb-svg-plot" viewBox="0 0 220 150" class="w-48 h-32 bg-white rounded border shrink-0"></svg>
-        <div class="text-xs space-y-1">
-          <p id="sb-func-title" class="font-bold text-slate-900"></p>
-          <p id="sb-func-eq" class="font-mono text-[11px] text-slate-600"></p>
-        </div>
-      </div>
-      <div class="mb-4">
-        <div class="flex justify-between text-xs mb-1"><span>動態預覽 (5.5s)</span><span id="sb-status">待機中</span></div>
-        <div id="sb-track-container"></div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button id="btn-sb-reset" type="button" class="px-4 py-2 rounded-xl border text-xs font-medium">重設</button>
-        <button id="btn-sb-play" type="button" class="px-5 py-2 rounded-xl bg-activeBlue text-white text-xs font-semibold">▶ 播放 5.5 秒測試</button>
-      </div>
+    <div id="viewport-warning" class="hidden">
+        目前視窗寬度小於 760px，正式施測建議使用桌機或平板橫向。 · Window is narrower than 760px; use a desktop or landscape tablet for real sessions.
+          
+        <button type="button" onclick="this.parentElement.classList.add('hidden')">關閉 Close</button>
     </div>
-  </div>
 
-  <script>
+    <main>
+        <section id="screen-start">
+            <div class="card">
+                <div class="row divider">
+                    <div>
+                        <span class="tag">方案二 Plan 2 · 重播券與信心下注 Replay tickets &amp; confidence betting</span>
+                        <h2 class="block">
+                            歡迎來到女巫的煉藥坊 
+                            <span class="en">Welcome to the Witch’s Potion Workshop</span>
+                        </h2>
+                        <p class="sub">請擔任裁判：哪一瓶魔藥熬得比較快？ · Be the judge: which potion brewed faster?</p>
+                    </div>
+                    <button id="btn-open-sandbox" type="button">
+                        曲線預覽器 
+                        <span class="en">Curve previewer</span>
+                    </button>
+                </div>
+                <div class="panel">
+                    <p>
+                        <b>規則 Rules</b>
+                    </p>
+                    <p>
+                        每場依序進行：
+                        <b>魔藥瓶 A</b>
+                         充滿 100% 後，
+                        <b>魔藥瓶 B</b>
+                         才開始。兩瓶完成後，選出體感較快的一瓶，並押注 
+                        <b>10 / 25 / 50 籌碼</b>
+                        。
+                        <br>
+                        <span class="en">Potions fill one after the other: B starts only after A reaches 100%. Then choose which felt faster and bet 10 / 25 / 50 chips.</span>
+                    </p>
+                    <p>
+                        快捷鍵 Shortcuts：
+                        <kbd>←</kbd>
+                         A · 
+                        <kbd>↓</kbd>
+                         平手 Equal · 
+                        <kbd>→</kbd>
+                         B · 
+                        <kbd>1</kbd>
+                        /
+                        <kbd>2</kbd>
+                        /
+                        <kbd>3</kbd>
+                         籌碼 Bet · 
+                        <kbd>R</kbd>
+                         重播 Replay · 
+                        <kbd>Enter</kbd>
+                         鎖定 Lock in
+                    </p>
+                </div>
+                <div class="grid g3">
+                    <label class="field">
+                        受試者編號 
+                        <span class="en">Participant ID</span>
+                        <input id="input-pid" type="text" value="P01">
+                    </label>
+                    <label class="field">
+                        反平衡配對組 
+                        <span class="en">Counterbalancing pair ID</span>
+                        <input id="input-pairid" type="text" value="G01">
+                    </label>
+                    <label class="field">
+                        成對順序反平衡 
+                        <span class="en">Pair order</span>
+                        <select id="select-order">
+                            <option value="0">原始順序 Standard (A→B)</option>
+                            <option value="1">反轉順序 Reversed (B→A)</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="section-title">選擇施測模式 · Choose a mode</p>
+                <div class="grid g2">
+                    <label class="mode">
+                        <input type="radio" name="exp-mode" value="demo" checked>
+                        <b>
+                            快速體驗 
+                            <span class="en">Quick demo</span>
+                        </b>
+                        <p>
+                            2 場教學 + 2 回合 × 7 場（14 場主賽）
+                            <br>
+                            2 practice + 2 rounds × 7 trials (14 main)
+                        </p>
+                    </label>
+                    <label class="mode">
+                        <input type="radio" name="exp-mode" value="full">
+                        <b>
+                            完整實驗 
+                            <span class="en">Full study</span>
+                        </b>
+                        <p>
+                            3 場教學 + 3 回合 × 18 場（54 場主賽）
+                            <br>
+                            3 practice + 3 rounds × 18 trials (54 main)
+                        </p>
+                    </label>
+                </div>
+                <div class="row">
+                    <p class="sub">
+                        作答暫存於瀏覽器；完賽自動上傳 Google 試算表，失敗時下載 CSV。
+                        <br>
+                        Answers are backed up in this browser and uploaded to Google Sheets at the end (CSV if that fails).
+                    </p>
+                    <button id="btn-start-exp" type="button" class="primary">
+                        進入煉藥坊 
+                        <span class="en">Enter the workshop</span>
+                         →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-trial" class="hidden">
+            <div class="card">
+                <div id="neutral-overlay" class="overlay hidden">
+                    <div class="badge-icon good">✓</div>
+                    <h3>判決與下注已封存，津貼 +10 籌碼</h3>
+                    <p class="sub">Verdict and bet saved · +10 chip allowance</p>
+                </div>
+                <div id="practice-overlay" class="overlay hidden">
+                    <div id="practice-icon" class="badge-icon"></div>
+                    <h3 id="practice-title"></h3>
+                    <p id="practice-detail" class="sub"></p>
+                    <button id="btn-practice-next" type="button" class="primary">
+                        繼續下一場 
+                        <span class="en">Next trial</span>
+                         →
+                    </button>
+                </div>
+                <div class="arena">
+                    <div class="row divider">
+                        <b id="arena-theme-label"></b>
+                        <span class="sub">A 完成後 B 自動出發 · B starts after A finishes</span>
+                    </div>
+                    <div class="lane">
+                        <div class="row">
+                            <span id="label-a"></span>
+                            <span id="status-a" class="status"></span>
+                        </div>
+                        <div id="track-container-a"></div>
+                    </div>
+                    <div class="lane">
+                        <div class="row">
+                            <span id="label-b"></span>
+                            <span id="status-b" class="status"></span>
+                        </div>
+                        <div id="track-container-b"></div>
+                    </div>
+                    <div class="row controls">
+                        <p class="sub">
+                            請看完 A、B 兩瓶再作答
+                            <br>
+                            Watch both potions before answering
+                        </p>
+                        <button id="btn-replay" type="button" disabled>
+                            🎟️ 重播 Replay · 
+                            <span id="btn-replay-count"></span>
+                        </button>
+                    </div>
+                    <div class="grid g3" style="margin:14px 0 0">
+                        <button type="button" data-choice="A" class="verdict-btn block" disabled>
+                            ← A 瓶較快 
+                            <span class="en">A was faster</span>
+                        </button>
+                        <button type="button" data-choice="Equal" class="verdict-btn block" disabled>
+                            ↓ 一樣快 
+                            <span class="en">Equal</span>
+                        </button>
+                        <button type="button" data-choice="B" class="verdict-btn block" disabled>
+                            → B 瓶較快 
+                            <span class="en">B was faster</span>
+                        </button>
+                    </div>
+                    <div class="wagers">
+                        <button type="button" data-wager="10" data-level="low" class="wager-btn block" disabled>
+                            🪙 10 [1]  
+                            <span class="en">Low</span>
+                        </button>
+                        <button type="button" data-wager="25" data-level="medium" class="wager-btn block" disabled>
+                            🪙 25 [2]  
+                            <span class="en">Medium</span>
+                        </button>
+                        <button type="button" data-wager="50" data-level="high" class="wager-btn block" disabled>
+                            🪙 50 [3]  
+                            <span class="en">High</span>
+                        </button>
+                        <button id="btn-confirm" type="button" class="primary block" disabled>
+                            鎖定判決與下注 
+                            <span class="en">Lock in</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-audit" class="hidden">
+            <div class="card center">
+                <h2 id="audit-heading"></h2>
+                <div class="grid g3" style="margin-top:20px">
+                    <div class="stat">
+                        抽檢命中 Check-trial hits
+                        <b id="audit-hit-rate"></b>
+                    </div>
+                    <div class="stat">
+                        2× 獎金 Bonus
+                        <b id="audit-bonus"></b>
+                    </div>
+                    <div class="stat">
+                        目前總籌碼 Total chips
+                        <b id="audit-total-chips"></b>
+                    </div>
+                </div>
+                <p>
+                    <b id="audit-badge-name"></b>
+                </p>
+                <p id="audit-refill-note" class="sub" style="margin-bottom:18px"></p>
+                <button id="btn-next-heat" type="button" class="primary"></button>
+            </div>
+        </section>
+
+        <section id="screen-debrief" class="hidden">
+            <div class="card">
+                <div class="row divider">
+                    <div>
+                        <span class="tag">實驗完成 Session complete</span>
+                        <h2 class="block">
+                            感謝您完成本次裁判任務！ 
+                            <span class="en">Thank you for judging!</span>
+                        </h2>
+                    </div>
+                    <div>
+                        <p class="sub">榮譽稱號 Your title</p>
+                        <h3 id="debrief-rank">-</h3>
+                    </div>
+                </div>
+                <div id="upload-status-box" class="banner">
+                    <span id="upload-status-text"></span>
+                    <button id="btn-retry-upload" type="button" class="hidden">重新上傳 Retry</button>
+                </div>
+                <div class="grid g3">
+                    <div class="stat">
+                        最終籌碼 Final chips
+                        <b id="debrief-chips"></b>
+                    </div>
+                    <div class="stat" style="grid-column:span 2">
+                        獲得徽章 Badges
+                        <div id="debrief-badges" class="chips"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>賽後簡短問卷 · Short survey</h3>
+                    <div class="q">
+                        1. 整體趣味性與投入度 (1–5)
+                        <br>
+                        <span class="en">Overall fun and engagement</span>
+                        <div class="opts">
+                            <label>
+                                <input type="radio" name="ux_engagement" value="1">
+                                 1
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_engagement" value="2">
+                                 2
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_engagement" value="3">
+                                 3
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_engagement" value="4">
+                                 4
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_engagement" value="5">
+                                 5
+                            </label>
+                        </div>
+                    </div>
+                    <div class="q">
+                        2. 視覺干擾（1 = 完全不干擾，5 = 非常干擾）
+                        <br>
+                        <span class="en">Visual distraction (1 = not at all, 5 = very much)</span>
+                        <div class="opts">
+                            <label>
+                                <input type="radio" name="ux_distraction" value="1">
+                                 1
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_distraction" value="2">
+                                 2
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_distraction" value="3">
+                                 3
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_distraction" value="4">
+                                 4
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_distraction" value="5">
+                                 5
+                            </label>
+                        </div>
+                    </div>
+                    <div class="q">
+                        3. 策略專注度 (1–5)
+                        <br>
+                        <span class="en">How focused you were on betting strategy</span>
+                        <div class="opts">
+                            <label>
+                                <input type="radio" name="ux_betting_focus" value="1">
+                                 1
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_betting_focus" value="2">
+                                 2
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_betting_focus" value="3">
+                                 3
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_betting_focus" value="4">
+                                 4
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_betting_focus" value="5">
+                                 5
+                            </label>
+                        </div>
+                    </div>
+                    <div class="q">
+                        4. 主賽中約有多少比例的兩瓶耗時完全相同？
+                        <br>
+                        <span class="en">In how many main trials did both potions take exactly the same time?</span>
+                        <div class="opts">
+                            <label>
+                                <input type="radio" name="ux_manipulation_check" value="幾乎沒有">
+                                 幾乎沒有 
+                                <span class="en">Almost none</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_manipulation_check" value="約一半">
+                                 約一半 
+                                <span class="en">About half</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_manipulation_check" value="大部分其實都一樣">
+                                 大部分其實都一樣 
+                                <span class="en">Most of them</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="ux_manipulation_check" value="不確定">
+                                 不確定 
+                                <span class="en">Not sure</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="row">
+                        <button id="btn-submit-cloud" type="button" class="green">
+                            送出至 Google 試算表 
+                            <span class="en">Submit</span>
+                        </button>
+                        <button id="btn-download-csv" type="button" class="primary">
+                            下載 CSV 備份 
+                            <span class="en">Download CSV</span>
+                        </button>
+                    </div>
+                    <button id="btn-restart" type="button">
+                        換下一位受試者 
+                        <span class="en">New participant</span>
+                    </button>
+                </div>
+            </div>
+            <details class="card" open>
+                <summary>研究員診斷儀表板 · Researcher dashboard</summary>
+                <div class="grid g5" style="margin-top:16px">
+                    <div class="stat">
+                        哨兵題正確率
+                        <br>
+                        Sentinel accuracy
+                        <b id="diag-sentinel">-</b>
+                    </div>
+                    <div class="stat">
+                        獎金／總籌碼
+                        <br>
+                        Bonus / chips
+                        <b id="diag-chips">-</b>
+                    </div>
+                    <div class="stat">
+                        使用重播券
+                        <br>
+                        Replays used
+                        <b id="diag-replays">0</b>
+                    </div>
+                    <div class="stat">
+                        平均下注
+                        <br>
+                        Mean bet
+                        <b id="diag-wager">-</b>
+                    </div>
+                    <div class="stat">
+                        選 A／平手／B
+                        <br>
+                        Chose A / Equal / B
+                        <b id="diag-order-bias">-</b>
+                    </div>
+                </div>
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>排名 Rank</th>
+                                <th>函數 Function</th>
+                                <th>次數 n</th>
+                                <th>較快 Faster</th>
+                                <th>較慢 Slower</th>
+                                <th>平均偏好 Mean</th>
+                            </tr>
+                        </thead>
+                        <tbody id="diag-ranking-body"></tbody>
+                    </table>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <div id="modal-sandbox" class="hidden">
+        <div class="card">
+            <div class="row divider">
+                <h3>曲線預覽器 · Curve previewer</h3>
+                <button id="btn-close-sandbox" type="button" aria-label="關閉 Close">✕</button>
+            </div>
+            <select id="sb-func" aria-label="函數 Function"></select>
+            <div class="panel row" style="margin-top:14px;justify-content:flex-start">
+                <svg id="sb-svg-plot" viewBox="0 0 220 150"></svg>
+                <div>
+                    <p>
+                        <b id="sb-func-title"></b>
+                    </p>
+                    <p id="sb-func-eq" class="sub"></p>
+                </div>
+            </div>
+            <div class="row">
+                <span class="sub">動態預覽 Preview (5.5s)</span>
+                <span id="sb-status" class="status"></span>
+            </div>
+            <div id="sb-track-container" style="margin:8px 0 14px"></div>
+            <div class="row" style="justify-content:flex-end">
+                <button id="btn-sb-reset" type="button">重設 Reset</button>
+                <button id="btn-sb-play" type="button" class="primary">▶ 播放 Play</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
     // ==================== CONFIG (填入你的 Google Apps Script Web App 網址) ====================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyn1ckRS455fC0XrWto0yAgl3IA3lqkfZxyj7nvT8sn4AXNYx-KgRfOu6W4WnICNhC7/exec'; // 例如: 'https://script.google.com/macros/s/AKfycb.../exec'
-    const UPLOAD_TOKEN = '';    // 若 Code.gs 有設 EXPECTED_TOKEN，這裡填同一組字串
+    const UPLOAD_TOKEN = ''; // 若 Code.gs 有設 EXPECTED_TOKEN，這裡填同一組字串
     const UPLOAD_TIMEOUT_MS = 9000;
     const DRAFT_STORAGE_KEY = 'relay_exp_draft_v1';
 
     // ==================== FUNCTIONS & CONSTANTS ====================
-    const FUNC_NAMES = ['Linear','Early Pause','Late Pause','Slow Wavy','Fast Wavy','Power','Inverse Power','Fast Power','Inv. Fast Power'];
+    const FUNC_NAMES = ['Linear', 'Early Pause', 'Late Pause', 'Slow Wavy', 'Fast Wavy', 'Power', 'Inverse Power', 'Fast Power', 'Inv. Fast Power'];
     const FUNCTIONS = {
-      'Linear': (x) => x,
-      'Early Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / -8,
-      'Late Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / 8,
-      'Slow Wavy': (x) => x + Math.sin(x * Math.PI * 5) / 20,
-      'Fast Wavy': (x) => x + Math.sin(x * Math.PI * 20) / 80,
-      'Power': (x) => Math.pow(x + (1 - x) * 0.03, 2),
-      'Inverse Power': (x) => 1 + Math.pow(1 - x, 1.5) * -1,
-      'Fast Power': (x) => Math.pow(x + (1 - x) / 2, 8),
-      'Inv. Fast Power': (x) => 1 + Math.pow(1 - x, 3) * -1
+        'Linear': (x) => x,
+        'Early Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / -8,
+        'Late Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / 8,
+        'Slow Wavy': (x) => x + Math.sin(x * Math.PI * 5) / 20,
+        'Fast Wavy': (x) => x + Math.sin(x * Math.PI * 20) / 80,
+        'Power': (x) => Math.pow(x + (1 - x) * 0.03, 2),
+        'Inverse Power': (x) => 1 + Math.pow(1 - x, 1.5) * -1,
+        'Fast Power': (x) => Math.pow(x + (1 - x) / 2, 8),
+        'Inv. Fast Power': (x) => 1 + Math.pow(1 - x, 3) * -1
     };
     const FUNC_EQ_TEXT = {
-      'Linear': 'f(x) = x', 'Early Pause': 'f(x) = x - (1 - sin(2πx + π/2)) / 8',
-      'Late Pause': 'f(x) = x + (1 - sin(2πx + π/2)) / 8', 'Slow Wavy': 'f(x) = x + sin(5πx) / 20',
-      'Fast Wavy': 'f(x) = x + sin(20πx) / 80', 'Power': 'f(x) = (x + (1-x)*0.03)^2',
-      'Inverse Power': 'f(x) = 1 - (1-x)^1.5', 'Fast Power': 'f(x) = (x + (1-x)/2)^8',
-      'Inv. Fast Power': 'f(x) = 1 - (1-x)^3'
+        'Linear': 'f(x) = x',
+        'Early Pause': 'f(x) = x - (1 - sin(2πx + π/2)) / 8',
+        'Late Pause': 'f(x) = x + (1 - sin(2πx + π/2)) / 8',
+        'Slow Wavy': 'f(x) = x + sin(5πx) / 20',
+        'Fast Wavy': 'f(x) = x + sin(20πx) / 80',
+        'Power': 'f(x) = (x + (1-x)*0.03)^2',
+        'Inverse Power': 'f(x) = 1 - (1-x)^1.5',
+        'Fast Power': 'f(x) = (x + (1-x)/2)^8',
+        'Inv. Fast Power': 'f(x) = 1 - (1-x)^3'
     };
     const THEME_META = {
-      slime:  { title: '史萊姆短跑接力', unitA: '史萊姆 A', unitB: '史萊姆 B' },
-      rocket: { title: '火箭軌道推進',   unitA: '火箭 A',   unitB: '火箭 B' },
-      potion: { title: '魔藥能量充能',   unitA: '充能管 A', unitB: '充能管 B' }
+        title: '女巫魔藥充能 · Witch Potion Brewing',
+        unitA: '魔藥瓶 A · Potion A',
+        unitB: '魔藥瓶 B · Potion B'
     };
-    const BASELINE_MS = 5500, INITIAL_CHIPS = 500, ALLOWANCE_CHIPS = 10;
+    const FUNC_ZH = {
+        'Linear': '線性',
+        'Early Pause': '前段停頓',
+        'Late Pause': '後段停頓',
+        'Slow Wavy': '慢速波動',
+        'Fast Wavy': '快速波動',
+        'Power': '次方加速',
+        'Inverse Power': '反次方減速',
+        'Fast Power': '強力加速',
+        'Inv. Fast Power': '反向強力減速'
+    };
+    const funcLabel = (fn) => `${FUNC_ZH[fn]} ${fn}`;
+    const BASELINE_MS = 5500,
+        INITIAL_CHIPS = 500,
+        ALLOWANCE_CHIPS = 10;
 
     function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return h >>> 0;
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
     }
     function mulberry32(seed) {
-      return function() {
-        let t = (seed += 0x6D2B79F5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
+        return function() {
+            let t = (seed += 0x6D2B79F5);
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
     }
     function seededShuffle(arr, rng) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
     }
 
     function insertSentinels(coreSlice, sentSlice, rng) {
-      const total = coreSlice.length + sentSlice.length, maxSlot = total - 2;
-      let slots = null;
-      for (let attempt = 0; attempt < 300; attempt++) {
-        const cands = [];
-        for (let i = 1; i <= maxSlot; i++) cands.push(i);
-        const picked = seededShuffle(cands, rng).slice(0, sentSlice.length).sort((a, b) => a - b);
-        if (picked.every((v, k) => k === 0 || v - picked[k - 1] >= 2)) { slots = picked; break; }
-      }
-      if (!slots) slots = sentSlice.map((_, i) => Math.min(1 + i * 3, maxSlot));
-      const out = []; let ci = 0, si = 0;
-      for (let pos = 0; pos < total; pos++) out.push((si < slots.length && pos === slots[si]) ? sentSlice[si++] : coreSlice[ci++]);
-      return out;
+        const total = coreSlice.length + sentSlice.length,
+            maxSlot = total - 2;
+        let slots = null;
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const cands = [];
+            for (let i = 1; i <= maxSlot; i++)
+                cands.push(i);
+            const picked = seededShuffle(cands, rng).slice(0, sentSlice.length).sort((a, b) => a - b);
+            if (picked.every((v, k) => k === 0 || v - picked[k - 1] >= 2)) {
+                slots = picked;
+                break;
+            }
+        }
+        if (!slots)
+            slots = sentSlice.map((_, i) => Math.min(1 + i * 3, maxSlot));
+        const out = [];
+        let ci = 0,
+            si = 0;
+        for (let pos = 0; pos < total; pos++)
+            out.push((si < slots.length && pos === slots[si]) ? sentSlice[si++] : coreSlice[ci++]);
+        return out;
     }
 
     function generateSchedule(pairId, isReversed, mode) {
-      const rng = mulberry32(hashString(`${pairId}::plan2::${mode}`));
-      const schedule = [];
-      if (mode === 'demo') {
-        schedule.push(
-          { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
-          { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
-        );
-        let demoCore = seededShuffle([
-          ['Linear','Fast Power'],['Late Pause','Linear'],['Power','Slow Wavy'],['Early Pause','Inv. Fast Power'],['Fast Power','Slow Wavy'],
-          ['Inverse Power','Power'],['Fast Wavy','Linear'],['Fast Wavy','Fast Power'],['Late Pause','Early Pause'],['Linear','Linear']
-        ].map(([fa, fb]) => {
-          const flip = fa !== fb && rng() < 0.5;
-          return { trial_type: 'core', func_a: flip ? fb : fa, func_b: flip ? fa : fb, nominal_dur_a_ms: BASELINE_MS, nominal_dur_b_ms: BASELINE_MS };
-        }), rng);
-        let demoSent = seededShuffle([
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Power', func_b: 'Power', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 }
-        ], rng);
-        for (let h = 0; h < 2; h++) {
-          insertSentinels(demoCore.slice(h * 5, (h + 1) * 5), demoSent.slice(h * 2, (h + 1) * 2), rng)
-            .forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
+        const rng = mulberry32(hashString(`${pairId}::plan2::${mode}`));
+        const schedule = [];
+        if (mode === 'demo') {
+            schedule.push(
+            {
+                heat_num: 0,
+                trial_type: 'practice',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 3800,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                heat_num: 0,
+                trial_type: 'practice',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 5500
+            }
+            );
+            let demoCore = seededShuffle([
+            ['Linear', 'Fast Power'], ['Late Pause', 'Linear'], ['Power', 'Slow Wavy'], ['Early Pause', 'Inv. Fast Power'], ['Fast Power', 'Slow Wavy'],
+            ['Inverse Power', 'Power'], ['Fast Wavy', 'Linear'], ['Fast Wavy', 'Fast Power'], ['Late Pause', 'Early Pause'], ['Linear', 'Linear']
+            ].map(([fa, fb]) => {
+                const flip = fa !== fb && rng() < 0.5;
+                return {
+                    trial_type: 'core',
+                    func_a: flip ? fb : fa,
+                    func_b: flip ? fa : fb,
+                    nominal_dur_a_ms: BASELINE_MS,
+                    nominal_dur_b_ms: BASELINE_MS
+                };
+            }), rng);
+            let demoSent = seededShuffle([
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 4000,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4000
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Power',
+                func_b: 'Power',
+                nominal_dur_a_ms: 4500,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Early Pause',
+                func_b: 'Early Pause',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4000
+            }
+            ], rng);
+            for (let h = 0; h < 2; h++) {
+                insertSentinels(demoCore.slice(h * 5, (h + 1) * 5), demoSent.slice(h * 2, (h + 1) * 2), rng)
+                .forEach(t => schedule.push({
+                    ...t,
+                    heat_num: h + 1
+                }));
+            }
+        } else {
+            schedule.push(
+            {
+                heat_num: 0,
+                trial_type: 'practice',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 3800,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                heat_num: 0,
+                trial_type: 'practice',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 3800
+            },
+            {
+                heat_num: 0,
+                trial_type: 'practice',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 5500
+            }
+            );
+            const corePool = [];
+            for (let i = 0; i < FUNC_NAMES.length; i++)
+                for (let j = i; j < FUNC_NAMES.length; j++) {
+                    const flip = i !== j && rng() < 0.5;
+                    corePool.push({
+                        trial_type: 'core',
+                        func_a: flip ? FUNC_NAMES[j] : FUNC_NAMES[i],
+                        func_b: flip ? FUNC_NAMES[i] : FUNC_NAMES[j],
+                        nominal_dur_a_ms: BASELINE_MS,
+                        nominal_dur_b_ms: BASELINE_MS
+                    });
+                }
+            const shuffledCore = seededShuffle(corePool, rng);
+            const sentPool = seededShuffle([
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 4000,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4000
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 4000,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4000
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Power',
+                func_b: 'Power',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4000
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 4500,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Early Pause',
+                func_b: 'Early Pause',
+                nominal_dur_a_ms: 4500,
+                nominal_dur_b_ms: 5500
+            },
+            {
+                trial_type: 'sentinel',
+                func_a: 'Linear',
+                func_b: 'Linear',
+                nominal_dur_a_ms: 5500,
+                nominal_dur_b_ms: 4500
+            }
+            ], rng);
+            for (let h = 0; h < 3; h++) {
+                insertSentinels(shuffledCore.slice(h * 15, (h + 1) * 15), sentPool.slice(h * 3, (h + 1) * 3), rng)
+                .forEach(t => schedule.push({
+                    ...t,
+                    heat_num: h + 1
+                }));
+            }
         }
-      } else {
-        schedule.push(
-          { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
-          { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 3800 },
-          { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
-        );
-        const corePool = [];
-        for (let i = 0; i < FUNC_NAMES.length; i++) for (let j = i; j < FUNC_NAMES.length; j++) {
-          const flip = i !== j && rng() < 0.5;
-          corePool.push({ trial_type: 'core', func_a: flip ? FUNC_NAMES[j] : FUNC_NAMES[i], func_b: flip ? FUNC_NAMES[i] : FUNC_NAMES[j], nominal_dur_a_ms: BASELINE_MS, nominal_dur_b_ms: BASELINE_MS });
+        return schedule.map((t, idx) => (isReversed === 1 && t.trial_type !== 'practice')
+        ? {
+            ...t,
+            trial_index: idx + 1,
+            func_a: t.func_b,
+            func_b: t.func_a,
+            nominal_dur_a_ms: t.nominal_dur_b_ms,
+            nominal_dur_b_ms: t.nominal_dur_a_ms
         }
-        const shuffledCore = seededShuffle(corePool, rng);
-        const sentPool = seededShuffle([
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Power', func_b: 'Power', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 },
-          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 }
-        ], rng);
-        for (let h = 0; h < 3; h++) {
-          insertSentinels(shuffledCore.slice(h * 15, (h + 1) * 15), sentPool.slice(h * 3, (h + 1) * 3), rng)
-            .forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
-        }
-      }
-      return schedule.map((t, idx) => (isReversed === 1 && t.trial_type !== 'practice')
-        ? { ...t, trial_index: idx + 1, func_a: t.func_b, func_b: t.func_a, nominal_dur_a_ms: t.nominal_dur_b_ms, nominal_dur_b_ms: t.nominal_dur_a_ms }
-        : { ...t, trial_index: idx + 1 });
+        : {
+            ...t,
+            trial_index: idx + 1
+        });
     }
 
-    function buildTrackHTML(theme, prefix) {
-      if (theme === 'potion') {
-        return `<div class="relative h-14 flex items-center"><div class="relative flex-1 h-12 bg-slate-100 border-2 border-slate-700 rounded-full overflow-hidden"><div id="${prefix}-fill" class="track-fill bg-activeBlue"></div><div class="absolute inset-0 glass-reflection pointer-events-none"></div><span id="${prefix}-flag" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded-full bg-white/90 text-doneGreen text-[10px] font-bold">SEALED 100%</span></div><div class="w-2.5 h-7 bg-slate-600 rounded-r-md -ml-0.5 shrink-0"></div></div>`;
-      }
-      return `<div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center"><div class="absolute right-0 top-0 bottom-0 w-3 finish-checkered border-l border-slate-400 z-10"></div><div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue"></div><div id="${prefix}-runner" class="track-runner z-20" style="left:0%"><div class="w-6 h-6 rounded-full bg-activeBlue border-2 border-white shadow-xs"></div></div><span id="${prefix}-flag" class="hidden absolute right-4 z-20 px-2 py-0.5 rounded bg-doneGreen text-white text-[10px] font-bold">DONE</span></div>`;
+    function buildTrackHTML(prefix) {
+        return `<div class="tube-row"><div class="tube"><div id="${prefix}-fill" class="track-fill"></div><div class="glass"></div><span id="${prefix}-flag" class="flag hidden">已封瓶 Sealed 100%</span></div><div class="cork"></div></div>`;
     }
 
-    function updateTrackVisual(theme, prefix, progress01, mode) {
-      const pct = Math.max(0, Math.min(1, progress01)) * 100;
-      const fill = document.getElementById(`${prefix}-fill`);
-      const runner = document.getElementById(`${prefix}-runner`);
-      const flag = document.getElementById(`${prefix}-flag`);
-      if (!fill) return;
-      fill.style.width = `${pct}%`;
-      if (runner) runner.style.left = `${4 + (pct / 100) * 91}%`;
-      if (theme === 'potion') fill.className = mode === 'finished' ? 'track-fill bg-doneGreen' : 'track-fill bg-activeBlue';
-      else fill.className = mode === 'finished' ? 'track-fill bg-doneGreen/25 border-r-2 border-doneGreen' : 'track-fill bg-activeBlue/25 border-r-2 border-activeBlue';
-      if (flag) flag.classList.toggle('hidden', mode !== 'finished');
+    function updateTrackVisual(prefix, progress01, mode) {
+        const pct = Math.max(0, Math.min(1, progress01)) * 100;
+        const fill = document.getElementById(`${prefix}-fill`);
+        const flag = document.getElementById(`${prefix}-flag`);
+        if (!fill)
+            return;
+        fill.style.width = `${pct}%`;
+        fill.classList.toggle('done', mode === 'finished');
+        if (flag)
+            flag.classList.toggle('hidden', mode !== 'finished');
     }
 
     // ==================== STATE & LOCALSTORAGE ====================
     const state = {
-      screen: 'start', session_id: '', participant_id: 'P01', pair_id: 'G01', is_reversed_pair: 0,
-      mode: 'demo', visual_theme: 'slime', totalHeats: 2, ticketsPerHeat: 3, schedule: [], currentIdx: 0,
-      chips: INITIAL_CHIPS, totalBonusChips: 0, ticketsRemaining: 3, badges: [], records: [],
-      animFrameId: null, isPlaying: false, controlsUnlocked: false, unlockTime: 0,
-      selectedChoice: null, selectedWager: 25, selectedLevel: 'medium',
-      replayCount: 0, tabBlurCount: 0, actualDurA: 0, actualDurB: 0, sbAnimId: null, uploadedOnce: false
+        screen: 'start',
+        session_id: '',
+        participant_id: 'P01',
+        pair_id: 'G01',
+        is_reversed_pair: 0,
+        mode: 'demo',
+        visual_theme: 'potion',
+        totalHeats: 2,
+        ticketsPerHeat: 3,
+        schedule: [],
+        currentIdx: 0,
+        chips: INITIAL_CHIPS,
+        totalBonusChips: 0,
+        ticketsRemaining: 3,
+        badges: [],
+        records: [],
+        animFrameId: null,
+        isPlaying: false,
+        controlsUnlocked: false,
+        unlockTime: 0,
+        selectedChoice: null,
+        selectedWager: 25,
+        selectedLevel: 'medium',
+        replayCount: 0,
+        tabBlurCount: 0,
+        actualDurA: 0,
+        actualDurB: 0,
+        sbAnimId: null,
+        uploadedOnce: false
     };
 
     function saveDraftToLocalStorage() {
-      try {
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
-          session_id: state.session_id,
-          participant_id: state.participant_id,
-          pair_id: state.pair_id,
-          is_reversed_pair: state.is_reversed_pair,
-          mode: state.mode,
-          visual_theme: state.visual_theme,
-          chips: state.chips,
-          totalBonusChips: state.totalBonusChips,
-          badges: state.badges,
-          records: state.records,
-          saved_at: new Date().toISOString()
-        }));
-      } catch (_) {}
+        try {
+            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+                session_id: state.session_id,
+                participant_id: state.participant_id,
+                pair_id: state.pair_id,
+                is_reversed_pair: state.is_reversed_pair,
+                mode: state.mode,
+                visual_theme: state.visual_theme,
+                chips: state.chips,
+                totalBonusChips: state.totalBonusChips,
+                badges: state.badges,
+                records: state.records,
+                saved_at: new Date().toISOString()
+            }));
+        } catch (_) {}
     }
 
     function clearDraftFromLocalStorage() {
-      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+        try {
+            localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch (_) {}
     }
 
     // ==================== GOOGLE SHEETS UPLOAD + CSV FALLBACK ====================
     function buildPayload() {
-      const getR = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
-      return {
-        token: UPLOAD_TOKEN,
-        session_id: state.session_id,
-        session: {
-          session_id: state.session_id,
-          participant_id: state.participant_id,
-          pair_id: state.pair_id,
-          is_reversed_pair: state.is_reversed_pair,
-          mode: state.mode,
-          visual_theme: state.visual_theme,
-          final_chips: state.chips,
-          total_bonus_chips: state.totalBonusChips,
-          trial_count: state.records.length,
-          ux_engagement: getR('ux_engagement'),
-          ux_distraction: getR('ux_distraction'),
-          ux_betting_focus: getR('ux_betting_focus'),
-          ux_manipulation_check: getR('ux_manipulation_check')
-        },
-        trials: state.records
-      };
+        const getR = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+        return {
+            token: UPLOAD_TOKEN,
+            session_id: state.session_id,
+            session: {
+                session_id: state.session_id,
+                participant_id: state.participant_id,
+                pair_id: state.pair_id,
+                is_reversed_pair: state.is_reversed_pair,
+                mode: state.mode,
+                visual_theme: state.visual_theme,
+                final_chips: state.chips,
+                total_bonus_chips: state.totalBonusChips,
+                trial_count: state.records.length,
+                ux_engagement: getR('ux_engagement'),
+                ux_distraction: getR('ux_distraction'),
+                ux_betting_focus: getR('ux_betting_focus'),
+                ux_manipulation_check: getR('ux_manipulation_check')
+            },
+            trials: state.records
+        };
     }
 
-    function setUploadBanner(type, text, showRetry = false) {
-      const box = document.getElementById('upload-status-box');
-      const txt = document.getElementById('upload-status-text');
-      const btn = document.getElementById('btn-retry-upload');
-      txt.textContent = text;
-      btn.classList.toggle('hidden', !showRetry);
-      if (type === 'ok') box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-900';
-      else if (type === 'err') box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-amber-50 border-amber-200 text-amber-900';
-      else box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-slate-200 text-slate-700';
+    function setUploadBanner(type, text, showRetry=false) {
+        const box = document.getElementById('upload-status-box');
+        const txt = document.getElementById('upload-status-text');
+        const btn = document.getElementById('btn-retry-upload');
+        txt.textContent = text;
+        btn.classList.toggle('hidden', !showRetry);
+        box.className = `banner ${type}`;
     }
 
-    async function uploadToGoogleSheets({ autoFallbackCsv = false } = {}) {
-      if (!APPS_SCRIPT_URL) {
-        setUploadBanner('err', '尚未設定 APPS_SCRIPT_URL，已自動降級下載 CSV 備份。', true);
-        if (autoFallbackCsv) downloadCSV();
-        return false;
-      }
-      setUploadBanner('info', '正在自動上傳至 Google 試算表...', false);
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(buildPayload()),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error(`HTTP_${res.status}`);
-        const data = await res.json();
-        if (!data || !data.ok) throw new Error(data?.error || 'GAS_NOT_OK');
-        state.uploadedOnce = true;
-        clearDraftFromLocalStorage();
-        setUploadBanner('ok', `✓ 已自動寫入 Google 試算表（新增作答 ${data.inserted_trials ?? 0} 筆、摘要 ${data.inserted_session ?? 0} 筆）。`, false);
-        return true;
-      } catch (err) {
-        clearTimeout(timer);
-        setUploadBanner('err', `自動上傳失敗（${err.message || err}），已自動降級下載 CSV，請手動回傳。`, true);
-        if (autoFallbackCsv) downloadCSV();
-        return false;
-      }
+    async function uploadToGoogleSheets({autoFallbackCsv=false}={}) {
+        if (!APPS_SCRIPT_URL) {
+            setUploadBanner('err', '尚未設定 APPS_SCRIPT_URL，請使用 CSV 備份。 · APPS_SCRIPT_URL is not set; please use the CSV backup.', true);
+            if (autoFallbackCsv)
+                downloadCSV();
+            return false;
+        }
+        setUploadBanner('info', '正在上傳至 Google 試算表… · Uploading to Google Sheets…', false);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+        try {
+            const res = await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(buildPayload()),
+                signal: controller.signal
+            });
+            clearTimeout(timer);
+            if (!res.ok)
+                throw new Error(`HTTP_${res.status}`);
+            const data = await res.json();
+            if (!data || !data.ok)
+                throw new Error(data?.error || 'GAS_NOT_OK');
+            state.uploadedOnce = true;
+            clearDraftFromLocalStorage();
+            setUploadBanner('ok', `✓ 已寫入 Google 試算表（新增作答 ${data.inserted_trials ?? 0} 筆、摘要 ${data.inserted_session ?? 0} 筆）。 · Saved to Google Sheets (${data.inserted_trials ?? 0} trial rows, ${data.inserted_session ?? 0} summary rows).`, false);
+            return true;
+        } catch (err) {
+            clearTimeout(timer);
+            setUploadBanner('err', `上傳失敗（${err.message || err}）。請下載 CSV 並手動回傳。 · Upload failed. Please download the CSV and send it back manually.`, true);
+            if (autoFallbackCsv)
+                downloadCSV();
+            return false;
+        }
     }
 
     // ==================== EXPERIMENT ENGINE ====================
     const screens = {
-      start: document.getElementById('screen-start'),
-      trial: document.getElementById('screen-trial'),
-      audit: document.getElementById('screen-audit'),
-      debrief: document.getElementById('screen-debrief')
+        start: document.getElementById('screen-start'),
+        trial: document.getElementById('screen-trial'),
+        audit: document.getElementById('screen-audit'),
+        debrief: document.getElementById('screen-debrief')
     };
     const elHeaderStatus = document.getElementById('header-status');
     const verdictButtons = Array.from(document.querySelectorAll('.verdict-btn'));
@@ -694,302 +1558,469 @@
     const btnConfirm = document.getElementById('btn-confirm');
 
     function showScreen(name) {
-      state.screen = name;
-      Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
-      elHeaderStatus.classList.toggle('hidden', !(name === 'trial' || name === 'audit'));
-      elHeaderStatus.classList.toggle('flex', (name === 'trial' || name === 'audit'));
+        state.screen = name;
+        Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+        elHeaderStatus.classList.toggle('hidden', !(name === 'trial' || name === 'audit'));
+        elHeaderStatus.classList.toggle('flex', (name === 'trial' || name === 'audit'));
     }
 
     function stopAnimation() {
-      if (state.animFrameId !== null) { cancelAnimationFrame(state.animFrameId); state.animFrameId = null; }
-      state.isPlaying = false;
+        if (state.animFrameId !== null) {
+            cancelAnimationFrame(state.animFrameId);
+            state.animFrameId = null;
+        }
+        state.isPlaying = false;
     }
 
     function updateControlStyles() {
-      const trial = state.schedule[state.currentIdx];
-      const isPractice = trial && trial.trial_type === 'practice';
-      const unlocked = state.controlsUnlocked;
-      verdictButtons.forEach(btn => {
-        btn.disabled = !unlocked;
-        const sel = state.selectedChoice === btn.dataset.choice;
-        btn.className = !unlocked ? 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed'
-          : sel ? 'verdict-btn py-3 px-3 rounded-xl border-2 border-activeBlue bg-blue-50 text-activeBlue font-bold text-sm cursor-pointer'
-          : 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-semibold text-sm cursor-pointer';
-      });
-      wagerButtons.forEach(btn => {
-        btn.disabled = !unlocked;
-        const sel = Number(btn.dataset.wager) === state.selectedWager;
-        btn.className = !unlocked ? 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed'
-          : sel ? 'wager-btn py-2.5 px-2 rounded-xl border-2 border-chipAmber bg-amber-50 text-amber-900 text-xs font-bold cursor-pointer'
-          : 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 text-xs font-semibold cursor-pointer';
-      });
-      const canReplay = unlocked && (isPractice || state.ticketsRemaining > 0);
-      btnReplay.disabled = !canReplay;
-      document.getElementById('btn-replay-count').textContent = isPractice ? '教學免費' : `剩 ${state.ticketsRemaining} 張`;
-      btnReplay.className = canReplay
-        ? 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-medium cursor-pointer'
-        : 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium cursor-not-allowed';
-      const canConfirm = unlocked && state.selectedChoice !== null;
-      btnConfirm.disabled = !canConfirm;
-      btnConfirm.className = canConfirm
-        ? 'sm:w-52 py-3.5 px-5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-bold text-sm cursor-pointer'
-        : 'sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed';
+        const trial = state.schedule[state.currentIdx];
+        const isPractice = trial && trial.trial_type === 'practice';
+        const unlocked = state.controlsUnlocked;
+        verdictButtons.forEach(btn => {
+            btn.disabled = !unlocked;
+            btn.classList.toggle('selected', unlocked && state.selectedChoice === btn.dataset.choice);
+        });
+        wagerButtons.forEach(btn => {
+            btn.disabled = !unlocked;
+            btn.classList.toggle('selected', unlocked && Number(btn.dataset.wager) === state.selectedWager);
+        });
+        btnReplay.disabled = !(unlocked && (isPractice || state.ticketsRemaining > 0));
+        document.getElementById('btn-replay-count').textContent = isPractice ? '教學免費 Free' : `剩 ${state.ticketsRemaining} 張 left`;
+        btnConfirm.disabled = !(unlocked && state.selectedChoice !== null);
     }
 
     function animateTrack(prefix, statusEl, funcName, durationMs, onComplete) {
-      const fn = FUNCTIONS[funcName];
-      statusEl.textContent = '執行中';
-      const start = performance.now();
-      function step(now) {
-        const x = Math.min((now - start) / durationMs, 1);
-        updateTrackVisual(state.visual_theme, prefix, fn(x), x < 1 ? 'running' : 'finished');
-        if (x < 1) state.animFrameId = requestAnimationFrame(step);
-        else { statusEl.textContent = '已完成'; onComplete(now - start); }
-      }
-      state.animFrameId = requestAnimationFrame(step);
+        const fn = FUNCTIONS[funcName];
+        statusEl.textContent = '熬煮中 Brewing';
+        const start = performance.now();
+        function step(now) {
+            const x = Math.min((now - start) / durationMs, 1);
+            updateTrackVisual(prefix, fn(x), x < 1 ? 'running' : 'finished');
+            if (x < 1)
+                state.animFrameId = requestAnimationFrame(step);
+            else {
+                statusEl.textContent = '完成 Done';
+                onComplete(now - start);
+            }
+        }
+        state.animFrameId = requestAnimationFrame(step);
     }
 
-    function playCurrentTrial(isReplay = false) {
-      stopAnimation();
-      const trial = state.schedule[state.currentIdx];
-      if (!trial) return;
-      if (isReplay) {
-        state.replayCount += 1;
-        if (trial.trial_type !== 'practice') {
-          state.ticketsRemaining = Math.max(0, state.ticketsRemaining - 1);
-          document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
+    function playCurrentTrial(isReplay=false) {
+        stopAnimation();
+        const trial = state.schedule[state.currentIdx];
+        if (!trial)
+            return;
+        if (isReplay) {
+            state.replayCount += 1;
+            if (trial.trial_type !== 'practice') {
+                state.ticketsRemaining = Math.max(0, state.ticketsRemaining - 1);
+                document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
+            }
         }
-      }
-      state.controlsUnlocked = false; state.isPlaying = true; updateControlStyles();
-      updateTrackVisual(state.visual_theme, 'arena-a', 0, 'waiting');
-      updateTrackVisual(state.visual_theme, 'arena-b', 0, 'waiting');
-      document.getElementById('status-a').textContent = '待機中';
-      document.getElementById('status-b').textContent = '待機中';
-      animateTrack('arena-a', document.getElementById('status-a'), trial.func_a, trial.nominal_dur_a_ms, (durA) => {
-        state.actualDurA = durA;
-        animateTrack('arena-b', document.getElementById('status-b'), trial.func_b, trial.nominal_dur_b_ms, (durB) => {
-          state.actualDurB = durB;
-          state.isPlaying = false; state.controlsUnlocked = true; state.unlockTime = performance.now();
-          updateControlStyles();
+        state.controlsUnlocked = false;
+        state.isPlaying = true;
+        updateControlStyles();
+        updateTrackVisual('arena-a', 0, 'waiting');
+        updateTrackVisual('arena-b', 0, 'waiting');
+        document.getElementById('status-a').textContent = '待機 Waiting';
+        document.getElementById('status-b').textContent = '待機 Waiting';
+        animateTrack('arena-a', document.getElementById('status-a'), trial.func_a, trial.nominal_dur_a_ms, (durA) => {
+            state.actualDurA = durA;
+            animateTrack('arena-b', document.getElementById('status-b'), trial.func_b, trial.nominal_dur_b_ms, (durB) => {
+                state.actualDurB = durB;
+                state.isPlaying = false;
+                state.controlsUnlocked = true;
+                state.unlockTime = performance.now();
+                updateControlStyles();
+            });
         });
-      });
+    }
+
+    // Display-only numbering: restarts at 1 in every round. Recorded trial_index is unchanged.
+    function renderHeader() {
+        const trial = state.schedule[state.currentIdx];
+        if (!trial)
+            return;
+        const group = state.schedule.filter(t => t.heat_num === trial.heat_num);
+        const pos = group.indexOf(trial) + 1;
+        const practice = trial.trial_type === 'practice';
+        const set = (id, v) => {
+            document.getElementById(id).textContent = v;
+        };
+        set('hdr-phase', practice ? '教學賽 Practice' : '正式賽 Main');
+        set('hdr-heat', practice ? '熱身 Warm-up' : `回合 Round ${trial.heat_num}/${state.totalHeats}`);
+        set('hdr-trial', `第 ${pos}/${group.length} 場 Trial`);
+        set('hdr-chips', state.chips);
+        set('hdr-tickets', practice ? '∞' : state.ticketsRemaining);
     }
 
     function loadTrial(idx) {
-      state.currentIdx = idx; state.selectedChoice = null; state.selectedWager = 25; state.selectedLevel = 'medium';
-      state.replayCount = 0; state.tabBlurCount = 0;
-      document.getElementById('neutral-overlay').classList.add('hidden');
-      document.getElementById('practice-overlay').classList.add('hidden');
-      const trial = state.schedule[idx];
-      const prev = idx > 0 ? state.schedule[idx - 1] : null;
-      if (trial.trial_type !== 'practice' && (!prev || prev.trial_type === 'practice')) {
-        state.chips = INITIAL_CHIPS; state.ticketsRemaining = state.ticketsPerHeat;
-      }
-      document.getElementById('hdr-chips').textContent = state.chips;
-      if (trial.trial_type === 'practice') {
-        document.getElementById('hdr-phase').textContent = '教學賽';
-        document.getElementById('hdr-trial').textContent = `示範 #${idx + 1}`;
-        document.getElementById('hdr-tickets').textContent = '∞';
-      } else {
-        document.getElementById('hdr-phase').textContent = '正式賽';
-        document.getElementById('hdr-heat').textContent = `回合 ${trial.heat_num}/${state.totalHeats}`;
-        document.getElementById('hdr-trial').textContent = `第 ${trial.trial_index} 場`;
-        document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
-      }
-      showScreen('trial');
-      playCurrentTrial(false);
+        state.currentIdx = idx;
+        state.selectedChoice = null;
+        state.selectedWager = 25;
+        state.selectedLevel = 'medium';
+        state.replayCount = 0;
+        state.tabBlurCount = 0;
+        document.getElementById('neutral-overlay').classList.add('hidden');
+        document.getElementById('practice-overlay').classList.add('hidden');
+        const trial = state.schedule[idx];
+        const prev = idx > 0 ? state.schedule[idx - 1] : null;
+        if (trial.trial_type !== 'practice' && (!prev || prev.trial_type === 'practice')) {
+            state.chips = INITIAL_CHIPS;
+            state.ticketsRemaining = state.ticketsPerHeat;
+        }
+        renderHeader();
+        showScreen('trial');
+        playCurrentTrial(false);
     }
 
     function confirmVerdict() {
-      if (!state.controlsUnlocked || !state.selectedChoice || state.screen !== 'trial') return;
-      const rtMs = Math.round(performance.now() - state.unlockTime);
-      state.controlsUnlocked = false; updateControlStyles();
-      const trial = state.schedule[state.currentIdx];
-      const choice = state.selectedChoice;
-      const prefScore = choice === 'A' ? 1 : (choice === 'B' ? -1 : 0);
-      let isSentinelCorrect = null;
-      if (trial.trial_type === 'sentinel') {
-        isSentinelCorrect = choice === (trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : 'B') ? 1 : 0;
-      }
-      state.records.push({
-        submission_id: `${state.session_id}_${trial.trial_index}`,
-        participant_id: state.participant_id, pair_id: state.pair_id, is_reversed_pair: state.is_reversed_pair,
-        mode: state.mode, visual_theme: state.visual_theme, heat_num: trial.heat_num, trial_index: trial.trial_index,
-        trial_type: trial.trial_type, func_a: trial.func_a, func_b: trial.func_b,
-        nominal_dur_a_ms: trial.nominal_dur_a_ms, nominal_dur_b_ms: trial.nominal_dur_b_ms,
-        actual_dur_a_ms: Number(state.actualDurA.toFixed(1)), actual_dur_b_ms: Number(state.actualDurB.toFixed(1)),
-        choice, pref_score: prefScore, confidence_level: state.selectedLevel, wager_chips: state.selectedWager,
-        rt_ms: rtMs, replay_count: state.replayCount,
-        replay_tickets_remaining: trial.trial_type === 'practice' ? state.ticketsPerHeat : state.ticketsRemaining,
-        is_sentinel_correct: isSentinelCorrect, tab_blur_count: state.tabBlurCount, viewport_w: window.innerWidth
-      });
-      saveDraftToLocalStorage();
+        if (!state.controlsUnlocked || !state.selectedChoice || state.screen !== 'trial')
+            return;
+        const rtMs = Math.round(performance.now() - state.unlockTime);
+        state.controlsUnlocked = false;
+        updateControlStyles();
+        const trial = state.schedule[state.currentIdx];
+        const choice = state.selectedChoice;
+        const prefScore = choice === 'A' ? 1 : (choice === 'B' ? -1 : 0);
+        let isSentinelCorrect = null;
+        if (trial.trial_type === 'sentinel') {
+            isSentinelCorrect = choice === (trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : 'B') ? 1 : 0;
+        }
+        state.records.push({
+            submission_id: `${state.session_id}_${trial.trial_index}`,
+            participant_id: state.participant_id,
+            pair_id: state.pair_id,
+            is_reversed_pair: state.is_reversed_pair,
+            mode: state.mode,
+            visual_theme: state.visual_theme,
+            heat_num: trial.heat_num,
+            trial_index: trial.trial_index,
+            trial_type: trial.trial_type,
+            func_a: trial.func_a,
+            func_b: trial.func_b,
+            nominal_dur_a_ms: trial.nominal_dur_a_ms,
+            nominal_dur_b_ms: trial.nominal_dur_b_ms,
+            actual_dur_a_ms: Number(state.actualDurA.toFixed(1)),
+            actual_dur_b_ms: Number(state.actualDurB.toFixed(1)),
+            choice,
+            pref_score: prefScore,
+            confidence_level: state.selectedLevel,
+            wager_chips: state.selectedWager,
+            rt_ms: rtMs,
+            replay_count: state.replayCount,
+            replay_tickets_remaining: trial.trial_type === 'practice' ? state.ticketsPerHeat : state.ticketsRemaining,
+            is_sentinel_correct: isSentinelCorrect,
+            tab_blur_count: state.tabBlurCount,
+            viewport_w: window.innerWidth
+        });
+        saveDraftToLocalStorage();
 
-      if (trial.trial_type === 'practice') {
-        const expected = trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : (trial.nominal_dur_b_ms < trial.nominal_dur_a_ms ? 'B' : 'Equal');
-        const ok = choice === expected;
-        if (ok) state.chips += state.selectedWager * 2;
-        document.getElementById('practice-icon').className = `w-12 h-12 rounded-full flex items-center justify-center mb-3 text-xl font-bold ${ok ? 'bg-emerald-100 text-doneGreen' : 'bg-amber-100 text-chipAmber'}`;
-        document.getElementById('practice-icon').textContent = ok ? '✓' : '!';
-        document.getElementById('practice-title').textContent = ok ? `教學賽命中 (+${state.selectedWager * 2})` : '教學賽參考結果';
-        document.getElementById('practice-detail').textContent = `A: ${(trial.nominal_dur_a_ms/1000).toFixed(1)}s, B: ${(trial.nominal_dur_b_ms/1000).toFixed(1)}s`;
-        document.getElementById('practice-overlay').classList.remove('hidden');
-      } else {
-        state.chips += ALLOWANCE_CHIPS;
-        document.getElementById('hdr-chips').textContent = state.chips;
-        const overlay = document.getElementById('neutral-overlay');
-        overlay.classList.remove('hidden');
-        setTimeout(() => { overlay.classList.add('hidden'); advanceAfterTrial(trial); }, 700);
-      }
+        if (trial.trial_type === 'practice') {
+            const expected = trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : (trial.nominal_dur_b_ms < trial.nominal_dur_a_ms ? 'B' : 'Equal');
+            const ok = choice === expected;
+            if (ok)
+                state.chips += state.selectedWager * 2;
+            renderHeader();
+            document.getElementById('practice-icon').className = `badge-icon ${ok ? 'good' : 'warn'}`;
+            document.getElementById('practice-icon').textContent = ok ? '✓' : '!';
+            document.getElementById('practice-title').textContent = ok ? `答對了！ Correct! (+${state.selectedWager * 2})` : '參考答案 · Reference answer';
+            document.getElementById('practice-detail').textContent = `實際耗時 Actual time — A: ${(trial.nominal_dur_a_ms / 1000).toFixed(1)}s · B: ${(trial.nominal_dur_b_ms / 1000).toFixed(1)}s`;
+            document.getElementById('practice-overlay').classList.remove('hidden');
+        } else {
+            state.chips += ALLOWANCE_CHIPS;
+            renderHeader();
+            const overlay = document.getElementById('neutral-overlay');
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                advanceAfterTrial(trial);
+            }, 700);
+        }
     }
 
     function advanceAfterTrial(finishedTrial) {
-      const nextIdx = state.currentIdx + 1;
-      const nextTrial = state.schedule[nextIdx];
-      if (finishedTrial.trial_type !== 'practice' && (!nextTrial || nextTrial.heat_num !== finishedTrial.heat_num)) {
-        showHeatAudit(finishedTrial.heat_num, !nextTrial);
-        return;
-      }
-      if (nextTrial) loadTrial(nextIdx);
-      else showDebrief();
+        const nextIdx = state.currentIdx + 1;
+        const nextTrial = state.schedule[nextIdx];
+        if (finishedTrial.trial_type !== 'practice' && (!nextTrial || nextTrial.heat_num !== finishedTrial.heat_num)) {
+            showHeatAudit(finishedTrial.heat_num, !nextTrial);
+            return;
+        }
+        if (nextTrial)
+            loadTrial(nextIdx);
+        else
+            showDebrief();
     }
 
     function showHeatAudit(heatNum, isFinalHeat) {
-      const sents = state.records.filter(r => r.heat_num === heatNum && r.trial_type === 'sentinel');
-      const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
-      const bonus = sents.reduce((s, r) => s + (r.is_sentinel_correct === 1 ? r.wager_chips * 2 : 0), 0);
-      state.chips += bonus; state.totalBonusChips += bonus;
-      const badge = `回合 ${heatNum}：${hits === sents.length ? '鷹眼主審' : '穩健執法'}`;
-      state.badges.push(badge);
-      saveDraftToLocalStorage();
+        const sents = state.records.filter(r => r.heat_num === heatNum && r.trial_type === 'sentinel');
+        const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
+        const bonus = sents.reduce((s, r) => s + (r.is_sentinel_correct === 1 ? r.wager_chips * 2 : 0), 0);
+        state.chips += bonus;
+        state.totalBonusChips += bonus;
+        const badge = `回合 Round ${heatNum}：${hits === sents.length ? '鷹眼女巫 Eagle-Eye Witch' : '沉穩煉藥師 Steady Brewer'}`;
+        state.badges.push(badge);
+        saveDraftToLocalStorage();
 
-      document.getElementById('audit-heading').textContent = `第 ${heatNum} 回合完成！`;
-      document.getElementById('audit-hit-rate').textContent = `${hits} / ${sents.length}`;
-      document.getElementById('audit-bonus').textContent = `+${bonus} 🪙`;
-      document.getElementById('audit-total-chips').textContent = `${state.chips} 🪙`;
-      document.getElementById('audit-badge-name').textContent = badge;
-      const btnNext = document.getElementById('btn-next-heat');
-      btnNext.textContent = isFinalHeat ? '查看結案報告並上傳 →' : `進入第 ${heatNum + 1} 回合 →`;
-      btnNext.onclick = () => {
-        if (isFinalHeat) showDebrief();
-        else { state.ticketsRemaining = state.ticketsPerHeat; loadTrial(state.currentIdx + 1); }
-      };
-      showScreen('audit');
+        document.getElementById('audit-heading').textContent = `第 ${heatNum} 回合完成！ Round ${heatNum} complete!`;
+        document.getElementById('audit-hit-rate').textContent = `${hits} / ${sents.length}`;
+        document.getElementById('audit-bonus').textContent = `+${bonus} 🪙`;
+        document.getElementById('audit-total-chips').textContent = `${state.chips} 🪙`;
+        document.getElementById('audit-badge-name').textContent = badge;
+        const btnNext = document.getElementById('btn-next-heat');
+        btnNext.textContent = isFinalHeat ? '查看結案報告並上傳 View report & upload →' : `進入第 ${heatNum + 1} 回合 Start round ${heatNum + 1} →`;
+        btnNext.onclick = () => {
+            if (isFinalHeat)
+                showDebrief();
+            else {
+                state.ticketsRemaining = state.ticketsPerHeat;
+                loadTrial(state.currentIdx + 1);
+            }
+        };
+        document.getElementById('audit-refill-note').textContent = isFinalHeat ? '' : `下一回合重播券補滿為 ${state.ticketsPerHeat} 張，場次從 1 重新計算。 · Replay tickets refill to ${state.ticketsPerHeat}; trial count restarts at 1.`;
+        renderHeader();
+        document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
+        showScreen('audit');
     }
 
     async function showDebrief() {
-      showScreen('debrief');
-      const sents = state.records.filter(r => r.trial_type === 'sentinel');
-      const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
-      const acc = sents.length ? hits / sents.length : 1;
-      document.getElementById('debrief-rank').textContent = acc >= 0.85 ? '國際認證金哨主審' : (acc >= 0.65 ? '資深賽道主審' : '見習計時裁判');
-      document.getElementById('debrief-chips').textContent = `${state.chips} 🪙`;
-      document.getElementById('debrief-badges').innerHTML = state.badges.map(b => `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs">🏅 ${b}</span>`).join('');
-      renderDiagnostics(sents, hits, acc);
-      await uploadToGoogleSheets({ autoFallbackCsv: true });
+        showScreen('debrief');
+        const sents = state.records.filter(r => r.trial_type === 'sentinel');
+        const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
+        const acc = sents.length ? hits / sents.length : 1;
+        document.getElementById('debrief-rank').textContent = acc >= 0.85 ? '大魔導師 Grand Sorceress' : (acc >= 0.65 ? '資深女巫 Senior Witch' : '見習女巫 Apprentice Witch');
+        document.getElementById('debrief-chips').textContent = `${state.chips} 🪙`;
+        document.getElementById('debrief-badges').innerHTML = state.badges.map(b => `<span class="chip">🏅 ${b}</span>`).join('');
+        renderDiagnostics(sents, hits, acc);
+        await uploadToGoogleSheets({
+            autoFallbackCsv: true
+        });
     }
 
     function renderDiagnostics(sents, hits, acc) {
-      const cores = state.records.filter(r => r.trial_type === 'core');
-      const main = state.records.filter(r => r.trial_type !== 'practice');
-      document.getElementById('diag-sentinel').textContent = `${hits}/${sents.length} (${Math.round(acc * 100)}%)`;
-      document.getElementById('diag-chips').textContent = `+${state.totalBonusChips} / ${state.chips}`;
-      document.getElementById('diag-replays').textContent = `${main.reduce((s, r) => s + r.replay_count, 0)} 張`;
-      document.getElementById('diag-wager').textContent = cores.length ? (cores.reduce((s, r) => s + r.wager_chips, 0) / cores.length).toFixed(1) : '-';
-      const n = cores.length || 1;
-      document.getElementById('diag-order-bias').textContent = `${Math.round(cores.filter(r=>r.choice==='A').length/n*100)}% / ${Math.round(cores.filter(r=>r.choice==='Equal').length/n*100)}% / ${Math.round(cores.filter(r=>r.choice==='B').length/n*100)}%`;
+        const cores = state.records.filter(r => r.trial_type === 'core');
+        const main = state.records.filter(r => r.trial_type !== 'practice');
+        document.getElementById('diag-sentinel').textContent = `${hits}/${sents.length} (${Math.round(acc * 100)}%)`;
+        document.getElementById('diag-chips').textContent = `+${state.totalBonusChips} / ${state.chips}`;
+        document.getElementById('diag-replays').textContent = `${main.reduce((s, r) => s + r.replay_count, 0)} 張 tickets`;
+        document.getElementById('diag-wager').textContent = cores.length ? (cores.reduce((s, r) => s + r.wager_chips, 0) / cores.length).toFixed(1) : '-';
+        const n = cores.length || 1;
+        document.getElementById('diag-order-bias').textContent = `${Math.round(cores.filter(r => r.choice === 'A').length / n * 100)}% / ${Math.round(cores.filter(r => r.choice === 'Equal').length / n * 100)}% / ${Math.round(cores.filter(r => r.choice === 'B').length / n * 100)}%`;
 
-      const stats = {}; FUNC_NAMES.forEach(fn => stats[fn] = { n: 0, faster: 0, slower: 0, sum: 0 });
-      cores.forEach(r => {
-        if (r.func_a === r.func_b) return;
-        stats[r.func_a].n++; stats[r.func_b].n++;
-        if (r.choice === 'A') { stats[r.func_a].faster++; stats[r.func_a].sum++; stats[r.func_b].slower++; stats[r.func_b].sum--; }
-        else if (r.choice === 'B') { stats[r.func_b].faster++; stats[r.func_b].sum++; stats[r.func_a].slower++; stats[r.func_a].sum--; }
-      });
-      const ranked = FUNC_NAMES.map(fn => ({ fn, ...stats[fn], mean: stats[fn].n ? stats[fn].sum / stats[fn].n : 0 })).sort((a, b) => b.mean - a.mean);
-      document.getElementById('diag-ranking-body').innerHTML = ranked.map((row, i) => `<tr><td class="py-2 px-3">#${i+1}</td><td class="py-2 px-3 font-semibold">${row.fn}</td><td class="py-2 px-3 text-right">${row.n}</td><td class="py-2 px-3 text-right">${row.faster}</td><td class="py-2 px-3 text-right">${row.slower}</td><td class="py-2 px-3 text-right font-mono">${row.n ? row.mean.toFixed(2) : '-'}</td></tr>`).join('');
+        const stats = {};
+        FUNC_NAMES.forEach(fn => stats[fn] = {
+            n: 0,
+            faster: 0,
+            slower: 0,
+            sum: 0
+        });
+        cores.forEach(r => {
+            if (r.func_a === r.func_b)
+                return;
+            stats[r.func_a].n++;
+            stats[r.func_b].n++;
+            if (r.choice === 'A') {
+                stats[r.func_a].faster++;
+                stats[r.func_a].sum++;
+                stats[r.func_b].slower++;
+                stats[r.func_b].sum--;
+            }
+            else if (r.choice === 'B') {
+                stats[r.func_b].faster++;
+                stats[r.func_b].sum++;
+                stats[r.func_a].slower++;
+                stats[r.func_a].sum--;
+            }
+        });
+        const ranked = FUNC_NAMES.map(fn => ({
+            fn,
+            ...stats[fn],
+            mean: stats[fn].n ? stats[fn].sum / stats[fn].n : 0
+        })).sort((a, b) => b.mean - a.mean);
+        document.getElementById('diag-ranking-body').innerHTML = ranked.map((row, i) => `<tr><td>#${i + 1}</td><td><b>${funcLabel(row.fn)}</b></td><td>${row.n}</td><td>${row.faster}</td><td>${row.slower}</td><td>${row.n ? row.mean.toFixed(2) : '-'}</td></tr>`).join('');
     }
 
     function downloadCSV() {
-      const payload = buildPayload();
-      const s = payload.session;
-      const headers = ['submission_id','session_id','participant_id','pair_id','is_reversed_pair','mode','visual_theme','heat_num','trial_index','trial_type','func_a','func_b','nominal_dur_a_ms','nominal_dur_b_ms','actual_dur_a_ms','actual_dur_b_ms','choice','pref_score','confidence_level','wager_chips','rt_ms','replay_count','replay_tickets_remaining','is_sentinel_correct','tab_blur_count','viewport_w','ux_engagement','ux_distraction','ux_betting_focus','ux_manipulation_check'];
-      const esc = (v) => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
-      const rows = [headers.join(',')];
-      state.records.forEach(r => rows.push([r.submission_id,payload.session_id,r.participant_id,r.pair_id,r.is_reversed_pair,r.mode,r.visual_theme,r.heat_num,r.trial_index,r.trial_type,r.func_a,r.func_b,r.nominal_dur_a_ms,r.nominal_dur_b_ms,r.actual_dur_a_ms,r.actual_dur_b_ms,r.choice,r.pref_score,r.confidence_level,r.wager_chips,r.rt_ms,r.replay_count,r.replay_tickets_remaining,r.is_sentinel_correct??'',r.tab_blur_count,r.viewport_w,s.ux_engagement,s.ux_distraction,s.ux_betting_focus,s.ux_manipulation_check].map(esc).join(',')));
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `Relay_${state.participant_id}_${state.session_id}.csv`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        const payload = buildPayload();
+        const s = payload.session;
+        const headers = ['submission_id', 'session_id', 'participant_id', 'pair_id', 'is_reversed_pair', 'mode', 'visual_theme', 'heat_num', 'trial_index', 'trial_type', 'func_a', 'func_b', 'nominal_dur_a_ms', 'nominal_dur_b_ms', 'actual_dur_a_ms', 'actual_dur_b_ms', 'choice', 'pref_score', 'confidence_level', 'wager_chips', 'rt_ms', 'replay_count', 'replay_tickets_remaining', 'is_sentinel_correct', 'tab_blur_count', 'viewport_w', 'ux_engagement', 'ux_distraction', 'ux_betting_focus', 'ux_manipulation_check'];
+        const esc = (v) => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+        const rows = [headers.join(',')];
+        state.records.forEach(r => rows.push([r.submission_id, payload.session_id, r.participant_id, r.pair_id, r.is_reversed_pair, r.mode, r.visual_theme, r.heat_num, r.trial_index, r.trial_type, r.func_a, r.func_b, r.nominal_dur_a_ms, r.nominal_dur_b_ms, r.actual_dur_a_ms, r.actual_dur_b_ms, r.choice, r.pref_score, r.confidence_level, r.wager_chips, r.rt_ms, r.replay_count, r.replay_tickets_remaining, r.is_sentinel_correct ?? '', r.tab_blur_count, r.viewport_w, s.ux_engagement, s.ux_distraction, s.ux_betting_focus, s.ux_manipulation_check].map(esc).join(',')));
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], {
+            type: 'text/csv;charset=utf-8;'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Relay_${state.participant_id}_${state.session_id}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 
     // ==================== SANDBOX & EVENTS ====================
     function initSandbox() {
-      const selFunc = document.getElementById('sb-func'), selTheme = document.getElementById('sb-theme'), svg = document.getElementById('sb-svg-plot'), host = document.getElementById('sb-track-container');
-      FUNC_NAMES.forEach(fn => selFunc.add(new Option(fn, fn))); selFunc.value = 'Fast Power';
-      const redraw = () => {
-        if (state.sbAnimId) cancelAnimationFrame(state.sbAnimId);
-        const fnName = selFunc.value, theme = selTheme.value, fn = FUNCTIONS[fnName];
-        document.getElementById('sb-func-title').textContent = fnName;
-        document.getElementById('sb-func-eq').textContent = FUNC_EQ_TEXT[fnName];
-        const pts = Array.from({ length: 101 }, (_, i) => `${28 + (i/100)*178},${126 - Math.max(0,Math.min(1,fn(i/100)))*112}`).join(' ');
-        svg.innerHTML = `<line x1="28" y1="14" x2="28" y2="126" stroke="#94A3B8"/><line x1="28" y1="126" x2="206" y2="126" stroke="#94A3B8"/><polyline fill="none" stroke="#2563EB" stroke-width="2" points="${pts}"/><circle id="sb-dot" cx="28" cy="126" r="4" fill="#D97706"/>`;
-        host.innerHTML = buildTrackHTML(theme, 'sb'); updateTrackVisual(theme, 'sb', 0, 'waiting');
-      };
-      selFunc.addEventListener('change', redraw); selTheme.addEventListener('change', redraw);
-      document.getElementById('btn-open-sandbox').addEventListener('click', () => { redraw(); document.getElementById('modal-sandbox').classList.remove('hidden'); });
-      document.getElementById('btn-close-sandbox').addEventListener('click', () => { if (state.sbAnimId) cancelAnimationFrame(state.sbAnimId); document.getElementById('modal-sandbox').classList.add('hidden'); });
-      document.getElementById('btn-sb-reset').addEventListener('click', redraw);
-      document.getElementById('btn-sb-play').addEventListener('click', () => {
-        redraw();
-        const fn = FUNCTIONS[selFunc.value], theme = selTheme.value, start = performance.now();
-        const step = (now) => {
-          const x = Math.min((now - start) / BASELINE_MS, 1), y = Math.max(0, Math.min(1, fn(x)));
-          updateTrackVisual(theme, 'sb', y, x < 1 ? 'running' : 'finished');
-          const dot = document.getElementById('sb-dot'); if (dot) { dot.setAttribute('cx', 28 + x*178); dot.setAttribute('cy', 126 - y*112); }
-          if (x < 1) state.sbAnimId = requestAnimationFrame(step);
+        const selFunc = document.getElementById('sb-func'),
+            svg = document.getElementById('sb-svg-plot'),
+            host = document.getElementById('sb-track-container');
+        FUNC_NAMES.forEach(fn => selFunc.add(new Option(funcLabel(fn), fn)));
+        selFunc.value = 'Fast Power';
+        const redraw = () => {
+            if (state.sbAnimId)
+                cancelAnimationFrame(state.sbAnimId);
+            const fnName = selFunc.value,
+                fn = FUNCTIONS[fnName];
+            document.getElementById('sb-func-title').textContent = funcLabel(fnName);
+            document.getElementById('sb-func-eq').textContent = FUNC_EQ_TEXT[fnName];
+            document.getElementById('sb-status').textContent = '待機 Waiting';
+            const pts = Array.from({
+                length: 101
+            }, (_, i) => `${28 + (i / 100) * 178},${126 - Math.max(0, Math.min(1, fn(i / 100))) * 112}`).join(' ');
+            svg.innerHTML = `<line x1="28" y1="14" x2="28" y2="126" stroke="#A897C4"/><line x1="28" y1="126" x2="206" y2="126" stroke="#A897C4"/><polyline fill="none" stroke="#7C3AED" stroke-width="2" points="${pts}"/><circle id="sb-dot" cx="28" cy="126" r="4" fill="#D97706"/>`;
+            host.innerHTML = buildTrackHTML('sb');
+            updateTrackVisual('sb', 0, 'waiting');
         };
-        state.sbAnimId = requestAnimationFrame(step);
-      });
+        selFunc.addEventListener('change', redraw);
+        document.getElementById('btn-open-sandbox').addEventListener('click', () => {
+            redraw();
+            document.getElementById('modal-sandbox').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-sandbox').addEventListener('click', () => {
+            if (state.sbAnimId)
+                cancelAnimationFrame(state.sbAnimId);
+            document.getElementById('modal-sandbox').classList.add('hidden');
+        });
+        document.getElementById('btn-sb-reset').addEventListener('click', redraw);
+        document.getElementById('btn-sb-play').addEventListener('click', () => {
+            redraw();
+            const fn = FUNCTIONS[selFunc.value],
+                start = performance.now();
+            document.getElementById('sb-status').textContent = '熬煮中 Brewing';
+            const step = (now) => {
+                const x = Math.min((now - start) / BASELINE_MS, 1),
+                    y = Math.max(0, Math.min(1, fn(x)));
+                updateTrackVisual('sb', y, x < 1 ? 'running' : 'finished');
+                if (x >= 1)
+                    document.getElementById('sb-status').textContent = '完成 Done';
+                const dot = document.getElementById('sb-dot');
+                if (dot) {
+                    dot.setAttribute('cx', 28 + x * 178);
+                    dot.setAttribute('cy', 126 - y * 112);
+                }
+                if (x < 1)
+                    state.sbAnimId = requestAnimationFrame(step);
+            };
+            state.sbAnimId = requestAnimationFrame(step);
+        });
     }
 
     document.getElementById('btn-start-exp').addEventListener('click', () => {
-      state.participant_id = document.getElementById('input-pid').value.trim() || 'P01';
-      state.pair_id = document.getElementById('input-pairid').value.trim() || 'G01';
-      state.is_reversed_pair = Number(document.getElementById('select-order').value);
-      state.mode = document.querySelector('input[name="exp-mode"]:checked').value;
-      state.visual_theme = document.querySelector('input[name="visual-theme"]:checked').value;
-      state.session_id = `${state.participant_id}_${Date.now()}`;
-      state.totalHeats = state.mode === 'demo' ? 2 : 3;
-      state.ticketsPerHeat = state.mode === 'demo' ? 3 : 5;
-      state.ticketsRemaining = state.ticketsPerHeat;
-      state.chips = INITIAL_CHIPS; state.totalBonusChips = 0; state.badges = []; state.records = []; state.uploadedOnce = false;
-      state.schedule = generateSchedule(state.pair_id, state.is_reversed_pair, state.mode);
-      const meta = THEME_META[state.visual_theme];
-      document.getElementById('arena-theme-label').textContent = meta.title;
-      document.getElementById('label-a').textContent = meta.unitA; document.getElementById('label-b').textContent = meta.unitB;
-      document.getElementById('track-container-a').innerHTML = buildTrackHTML(state.visual_theme, 'arena-a');
-      document.getElementById('track-container-b').innerHTML = buildTrackHTML(state.visual_theme, 'arena-b');
-      loadTrial(0);
+        state.participant_id = document.getElementById('input-pid').value.trim() || 'P01';
+        state.pair_id = document.getElementById('input-pairid').value.trim() || 'G01';
+        state.is_reversed_pair = Number(document.getElementById('select-order').value);
+        state.mode = document.querySelector('input[name="exp-mode"]:checked').value;
+        state.visual_theme = 'potion';
+        state.session_id = `${state.participant_id}_${Date.now()}`;
+        state.totalHeats = state.mode === 'demo' ? 2 : 3;
+        state.ticketsPerHeat = state.mode === 'demo' ? 3 : 5;
+        state.ticketsRemaining = state.ticketsPerHeat;
+        state.chips = INITIAL_CHIPS;
+        state.totalBonusChips = 0;
+        state.badges = [];
+        state.records = [];
+        state.uploadedOnce = false;
+        state.schedule = generateSchedule(state.pair_id, state.is_reversed_pair, state.mode);
+        const meta = THEME_META;
+        document.getElementById('arena-theme-label').textContent = meta.title;
+        document.querySelectorAll('input[name^="ux_"]').forEach(el => {
+            el.checked = false;
+        });
+        setUploadBanner('info', '尚未上傳 · Not uploaded yet');
+        document.getElementById('label-a').textContent = meta.unitA;
+        document.getElementById('label-b').textContent = meta.unitB;
+        document.getElementById('track-container-a').innerHTML = buildTrackHTML('arena-a');
+        document.getElementById('track-container-b').innerHTML = buildTrackHTML('arena-b');
+        loadTrial(0);
     });
 
-    verdictButtons.forEach(btn => btn.addEventListener('click', () => { if (state.controlsUnlocked) { state.selectedChoice = btn.dataset.choice; updateControlStyles(); } }));
-    wagerButtons.forEach(btn => btn.addEventListener('click', () => { if (state.controlsUnlocked) { state.selectedWager = Number(btn.dataset.wager); state.selectedLevel = btn.dataset.level; updateControlStyles(); } }));
-    btnReplay.addEventListener('click', () => { if (state.controlsUnlocked && !btnReplay.disabled) playCurrentTrial(true); });
+    verdictButtons.forEach(btn => btn.addEventListener('click', () => {
+        if (state.controlsUnlocked) {
+            state.selectedChoice = btn.dataset.choice;
+            updateControlStyles();
+        }
+    }));
+    wagerButtons.forEach(btn => btn.addEventListener('click', () => {
+        if (state.controlsUnlocked) {
+            state.selectedWager = Number(btn.dataset.wager);
+            state.selectedLevel = btn.dataset.level;
+            updateControlStyles();
+        }
+    }));
+    btnReplay.addEventListener('click', () => {
+        if (state.controlsUnlocked && !btnReplay.disabled)
+            playCurrentTrial(true);
+    });
     btnConfirm.addEventListener('click', confirmVerdict);
-    document.getElementById('btn-practice-next').addEventListener('click', () => { document.getElementById('practice-overlay').classList.add('hidden'); advanceAfterTrial(state.schedule[state.currentIdx]); });
+    document.getElementById('btn-practice-next').addEventListener('click', () => {
+        document.getElementById('practice-overlay').classList.add('hidden');
+        advanceAfterTrial(state.schedule[state.currentIdx]);
+    });
     document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
-    document.getElementById('btn-submit-cloud').addEventListener('click', () => uploadToGoogleSheets({ autoFallbackCsv: false }));
-    document.getElementById('btn-retry-upload').addEventListener('click', () => uploadToGoogleSheets({ autoFallbackCsv: false }));
-    document.getElementById('btn-restart').addEventListener('click', () => { stopAnimation(); showScreen('start'); });
+    document.getElementById('btn-submit-cloud').addEventListener('click', () => uploadToGoogleSheets({
+        autoFallbackCsv: false
+    }));
+    document.getElementById('btn-retry-upload').addEventListener('click', () => uploadToGoogleSheets({
+        autoFallbackCsv: false
+    }));
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        stopAnimation();
+        showScreen('start');
+    });
 
     window.addEventListener('beforeunload', (e) => {
-      if (state.screen === 'trial' && state.records.length > 0 && !state.uploadedOnce) { e.preventDefault(); e.returnValue = ''; }
+        if (state.screen === 'trial' && state.records.length > 0 && !state.uploadedOnce) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
     });
     window.addEventListener('resize', () => document.getElementById('viewport-warning').classList.toggle('hidden', window.innerWidth >= 760));
-    document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'trial' && state.isPlaying) state.tabBlurCount += 1; });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.screen === 'trial' && state.isPlaying)
+            state.tabBlurCount += 1;
+    });
 
+    // Mode card highlight
+    const modeRadios = document.querySelectorAll('input[name="exp-mode"]');
+    const paintModes = () => modeRadios.forEach(r => r.closest('.mode').classList.toggle('selected', r.checked));
+    modeRadios.forEach(r => r.addEventListener('change', paintModes));
+    paintModes();
+
+    // Keyboard shortcuts listed on the start screen
+    document.addEventListener('keydown', (e) => {
+        if (state.screen !== 'trial' || !state.controlsUnlocked || e.repeat || e.ctrlKey || e.metaKey || e.altKey)
+            return;
+        const key = e.key.toLowerCase();
+        const map = {
+            arrowleft: '[data-choice="A"]',
+            arrowdown: '[data-choice="Equal"]',
+            arrowright: '[data-choice="B"]',
+            '1': '[data-wager="10"]',
+            '2': '[data-wager="25"]',
+            '3': '[data-wager="50"]',
+            r: '#btn-replay',
+            enter: '#btn-confirm'
+        };
+        if (!map[key])
+            return;
+        e.preventDefault();
+        document.querySelector(map[key]).click();
+    });
+
+    document.getElementById('viewport-warning').classList.toggle('hidden', window.innerWidth >= 760);
     initSandbox();
-  </script>
+    </script>
 </body>
 </html>
