@@ -739,9 +739,9 @@
                 </div>
                 <div class="row">
                     <p class="sub">
-                        作答暫存於瀏覽器；完賽自動上傳 Google 試算表，失敗時下載 CSV。
+                        作答暫存於瀏覽器；完賽填完問卷並送出後上傳 Google 試算表，失敗時下載 CSV。
                         <br>
-                        Answers are backed up in this browser and uploaded to Google Sheets at the end (CSV if that fails).
+                        Answers are backed up in this browser and uploaded to Google Sheets after you submit the survey (CSV if that fails).
                     </p>
                     <button id="btn-start-exp" type="button" class="primary">
                         進入煉藥坊 
@@ -1003,8 +1003,8 @@
                 <div class="row">
                     <div class="row">
                         <button id="btn-submit-cloud" type="button" class="green">
-                            送出至 Google 試算表 
-                            <span class="en">Submit</span>
+                            送出問卷與資料 
+                            <span class="en">Submit survey &amp; data</span>
                         </button>
                         <button id="btn-download-csv" type="button" class="primary">
                             下載 CSV 備份 
@@ -1793,9 +1793,36 @@
         document.getElementById('debrief-chips').textContent = `${state.chips} 🪙`;
         document.getElementById('debrief-badges').innerHTML = state.badges.map(b => `<span class="chip">🏅 ${b}</span>`).join('');
         renderDiagnostics(sents, hits, acc);
-        await uploadToGoogleSheets({
+        document.getElementById('btn-submit-cloud').disabled = false;
+        setUploadBanner('info', '請填完下方 4 題問卷，再按「送出」上傳資料。 · Answer all 4 questions below, then press Submit to upload.');
+    }
+
+    async function submitSession() {
+        const missing = ['ux_engagement', 'ux_distraction', 'ux_betting_focus', 'ux_manipulation_check']
+        .map((n, i) => document.querySelector(`input[name="${n}"]:checked`) ? null : i + 1).filter(Boolean);
+        if (missing.length) {
+            setUploadBanner('err', `尚未作答：第 ${missing.join('、')} 題。 · Please answer question(s) ${missing.join(', ')}.`);
+            document.getElementById('upload-status-box').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+            return;
+        }
+        const btn = document.getElementById('btn-submit-cloud');
+        const answers = document.querySelectorAll('input[name^="ux_"]');
+        btn.disabled = true;
+        answers.forEach(el => {
+            el.disabled = true;
+        });
+        const ok = await uploadToGoogleSheets({
             autoFallbackCsv: true
         });
+        if (!ok) {
+            btn.disabled = false;
+            answers.forEach(el => {
+                el.disabled = false;
+            });
+        }
     }
 
     function renderDiagnostics(sents, hits, acc) {
@@ -1937,6 +1964,7 @@
         document.getElementById('arena-theme-label').textContent = meta.title;
         document.querySelectorAll('input[name^="ux_"]').forEach(el => {
             el.checked = false;
+            el.disabled = false;
         });
         setUploadBanner('info', '尚未上傳 · Not uploaded yet');
         document.getElementById('label-a').textContent = meta.unitA;
@@ -1969,19 +1997,17 @@
         advanceAfterTrial(state.schedule[state.currentIdx]);
     });
     document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
-    document.getElementById('btn-submit-cloud').addEventListener('click', () => uploadToGoogleSheets({
-        autoFallbackCsv: false
-    }));
-    document.getElementById('btn-retry-upload').addEventListener('click', () => uploadToGoogleSheets({
-        autoFallbackCsv: false
-    }));
+    document.getElementById('btn-submit-cloud').addEventListener('click', submitSession);
+    document.getElementById('btn-retry-upload').addEventListener('click', submitSession);
     document.getElementById('btn-restart').addEventListener('click', () => {
+        if (!state.uploadedOnce && !confirm('資料尚未上傳，確定要換下一位嗎？\nData has not been uploaded. Continue anyway?'))
+            return;
         stopAnimation();
         showScreen('start');
     });
 
     window.addEventListener('beforeunload', (e) => {
-        if (state.screen === 'trial' && state.records.length > 0 && !state.uploadedOnce) {
+        if (state.screen !== 'start' && state.records.length > 0 && !state.uploadedOnce) {
             e.preventDefault();
             e.returnValue = '';
         }
