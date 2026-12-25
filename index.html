@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>短跑接力賽／能量充能 | Sprint Relay &amp; Energy Charging — 進度條時間知覺實驗 Demo</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,26 +27,13 @@
     }
   </script>
   <style>
-    body {
-      background-color: #F5F7FA;
-      color: #1E293B;
-    }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out forwards;
-    }
+    body { background-color: #F5F7FA; color: #1E293B; }
+    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Calibrated horizontal track container (600px on desktop, fluid on narrower viewports) */
-    .relay-track-outer {
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Checkered finish line pattern for Slime Sprint theme */
+    .relay-track-outer { width: 100%; max-width: 600px; margin: 0 auto; }
     .finish-checkered {
       background-image:
         linear-gradient(45deg, #334155 25%, transparent 25%),
@@ -59,36 +44,22 @@
       background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
       background-color: #F8FAFC;
     }
-
-    /* Subtle glass reflection for Potion Charging theme (static, non-distracting) */
     .glass-reflection {
       background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 42%, rgba(255,255,255,0) 55%);
     }
-
-    /* Clean sprite positioning */
     .track-runner {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      will-change: left;
-      pointer-events: none;
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      will-change: left; pointer-events: none;
     }
-    .track-fill {
-      height: 100%;
-      width: 0%;
-      will-change: width;
-    }
+    .track-fill { height: 100%; width: 0%; will-change: width; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-blue-100">
 
-  <!-- ==================== TOP HEADER ==================== -->
   <header class="bg-labNavy text-white shadow-sm sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-activeBlue flex items-center justify-center font-bold text-xs tracking-wider shadow-inner">
-          UI
-        </div>
+        <div class="w-8 h-8 rounded-lg bg-activeBlue flex items-center justify-center font-bold text-xs tracking-wider shadow-inner">UI</div>
         <div>
           <h1 class="text-sm sm:text-base font-semibold tracking-tight leading-tight">
             短跑接力賽／能量充能 <span class="text-slate-300 font-normal hidden sm:inline">| Sprint Relay &amp; Energy Charging</span>
@@ -97,103 +68,62 @@
         </div>
       </div>
 
-      <!-- Active Session Telemetry Bar (Zero countdown timers!) -->
       <div id="header-status" class="hidden items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-        <span id="hdr-phase" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium">
-          教學賽 Practice
-        </span>
+        <span id="hdr-phase" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium">教學賽 Practice</span>
         <span id="hdr-heat" class="hidden md:inline text-slate-200 font-medium">回合 1/2</span>
         <span id="hdr-trial" class="text-slate-200 font-medium">第 1/7 場</span>
-        <span class="px-2.5 py-1 rounded-md bg-amber-600/90 text-white font-semibold flex items-center gap-1" title="虛擬籌碼 Bankroll">
+        <span class="px-2.5 py-1 rounded-md bg-amber-600/90 text-white font-semibold flex items-center gap-1">
           <span>🪙</span><span id="hdr-chips">500</span>
         </span>
-        <span class="px-2.5 py-1 rounded-md bg-slate-700 text-slate-100 font-semibold flex items-center gap-1 border border-slate-600" title="剩餘重播券 Replay Tickets">
+        <span class="px-2.5 py-1 rounded-md bg-slate-700 text-slate-100 font-semibold flex items-center gap-1 border border-slate-600">
           <span>🎟️</span><span id="hdr-tickets">3</span>
         </span>
       </div>
     </div>
   </header>
 
-  <!-- Gentle Desktop-Width Notice (< 760px, non-blocking) -->
   <div id="viewport-warning" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs sm:text-sm">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span>目前視窗寬度小於 760px。為維持 600px 校準賽道之視覺比例，正式施測建議使用桌機或平板橫向瀏覽（本 Demo 仍可正常操作）。</span>
-      </div>
-      <button type="button" onclick="document.getElementById('viewport-warning').classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-medium shrink-0 px-2 py-0.5 rounded hover:bg-amber-100">
-        關閉
-      </button>
+      <span>目前視窗寬度小於 760px。正式施測建議使用桌機或平板橫向瀏覽（本 Demo 仍可正常操作）。</span>
+      <button type="button" onclick="document.getElementById('viewport-warning').classList.add('hidden')" class="text-amber-700 hover:text-amber-900 font-medium shrink-0 px-2 py-0.5 rounded hover:bg-amber-100">關閉</button>
     </div>
   </div>
 
-  <!-- ==================== MAIN CONTAINER ==================== -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col justify-center">
 
-    <!-- ==================== SCREEN 1: SETUP / ONBOARDING ==================== -->
+    <!-- SCREEN 1: START -->
     <section id="screen-start" class="fade-in space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
-        <!-- Header Row -->
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
           <div>
             <span class="inline-block text-xs font-semibold uppercase tracking-wider text-activeBlue bg-blue-50 px-2.5 py-1 rounded-md mb-2">
-              Plan 2 · Visual Reskin + Virtual Confidence Betting
+              Plan 2 · Visual Reskin + Virtual Confidence Betting + Auto Sheets Sync
             </span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
-              歡迎擔任現場主審裁判：接力計時賽與信心下注
-            </h2>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">歡迎擔任現場主審裁判：接力計時賽與信心下注</h2>
             <p class="text-sm text-slate-500 mt-1">Relay Time-Perception Arena · Strict Sequential Playback</p>
           </div>
           <button id="btn-open-sandbox" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium transition">
-            <svg class="w-4 h-4 text-activeBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
-            </svg>
-            曲線與主題預覽器 (Curve &amp; Theme Sandbox)
+            曲線與主題預覽器
           </button>
         </div>
 
-        <!-- Briefing Box -->
-        <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200/70 space-y-2.5 text-sm text-slate-700 leading-relaxed mb-6">
-          <p class="font-semibold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-activeBlue"></span>
-            裁判規則說明 (Referee Protocol)
-          </p>
-          <p>
-            每場賽事採<strong>嚴格串聯接力</strong>：<strong>選手 A</strong> 完成 100% 後，<strong>選手 B</strong> 才會自動出發。請在兩位選手皆抵達終點後，選出您認為體感較快的選手（或平手），並依您的把握度押注 <strong>10 / 25 / 50 虛擬籌碼</strong>。
-          </p>
-          <p>
-            若對某場速度沒有把握，可消耗有限的<strong>重播券 🎟️</strong> 重新觀看一次接力。正式賽中每場作答當下僅封存判決並發放裁判津貼，各回合結束後將針對抽檢場次進行「終點攝影抽檢結算」，精準判決可獲得 <strong>2 倍下注籌碼</strong>獎勵！
-          </p>
-          <p class="text-xs text-slate-500 pt-1">
-            快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">←</kbd> A 較快 ·
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">↓</kbd> 平手 ·
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">→</kbd> B 較快 ·
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">1</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">2</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">3</kbd> 籌碼 ·
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">Enter</kbd> 鎖定判決 ·
-            <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">R</kbd> 使用重播券
-          </p>
+        <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200/70 space-y-2 text-sm text-slate-700 leading-relaxed mb-6">
+          <p class="font-semibold text-slate-900">裁判規則說明 (Referee Protocol)</p>
+          <p>每場賽事採<strong>嚴格串聯接力</strong>：<strong>選手 A</strong> 完成 100% 後，<strong>選手 B</strong> 才會自動出發。完成後請選出體感較快者並押注 <strong>10 / 25 / 50 籌碼</strong>。</p>
+          <p class="text-xs text-slate-500">快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">←</kbd> A · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">↓</kbd> 平手 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">→</kbd> B · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">1</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">2</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">3</kbd> 籌碼 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">R</kbd> 重播 · <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono">Enter</kbd> 鎖定</p>
         </div>
 
-        <!-- Participant & Counterbalancing Settings -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div>
-            <label for="input-pid" class="block text-xs font-semibold text-slate-700 mb-1.5">
-              受試者編號 <span class="text-slate-400 font-normal">participant_id</span>
-            </label>
+            <label for="input-pid" class="block text-xs font-semibold text-slate-700 mb-1.5">受試者編號 participant_id</label>
             <input id="input-pid" type="text" value="P01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-activeBlue" />
           </div>
           <div>
-            <label for="input-pairid" class="block text-xs font-semibold text-slate-700 mb-1.5">
-              反平衡配對組 <span class="text-slate-400 font-normal">pair_id</span>
-            </label>
+            <label for="input-pairid" class="block text-xs font-semibold text-slate-700 mb-1.5">反平衡配對組 pair_id</label>
             <input id="input-pairid" type="text" value="G01" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-activeBlue" />
           </div>
           <div>
-            <label for="select-order" class="block text-xs font-semibold text-slate-700 mb-1.5">
-              成對順序反平衡 <span class="text-slate-400 font-normal">is_reversed_pair</span>
-            </label>
+            <label for="select-order" class="block text-xs font-semibold text-slate-700 mb-1.5">成對順序反平衡 is_reversed_pair</label>
             <select id="select-order" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-activeBlue">
               <option value="0">原始順序 (Standard A→B)</option>
               <option value="1">反轉順序 (Reversed B→A)</option>
@@ -201,560 +131,345 @@
           </div>
         </div>
 
-        <!-- Visual Theme Picker (3 Restrained Themes) -->
         <div class="mb-6">
-          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇視覺換皮主題 (Visual Reskin Theme — 100% 綁定原論文曲線)</p>
+          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇視覺換皮主題</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <!-- Theme 1: Slime Sprint -->
-            <label data-theme-card="slime" class="theme-card cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="visual-theme" value="slime" checked class="accent-activeBlue w-4 h-4" />
-                  <span class="font-bold text-slate-900 text-sm">史萊姆短跑接力</span>
-                </div>
-                <svg class="w-8 h-6" viewBox="0 0 36 26" fill="none">
-                  <path d="M4 21C4 11 10 5 18 5C26 5 32 11 32 21C32 23 30 24 18 24C6 24 4 23 4 21Z" fill="#2563EB"/>
-                  <circle cx="22" cy="14" r="2" fill="#FFFFFF"/>
-                  <circle cx="27" cy="14" r="2" fill="#FFFFFF"/>
-                  <circle cx="22.6" cy="14" r="0.9" fill="#0F172A"/>
-                  <circle cx="27.6" cy="14" r="0.9" fill="#0F172A"/>
-                </svg>
+            <label data-theme-card="slime" class="theme-card cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <input type="radio" name="visual-theme" value="slime" checked class="accent-activeBlue w-4 h-4" />
+                <span class="font-bold text-slate-900 text-sm">史萊姆短跑接力</span>
               </div>
-              <p class="text-xs text-slate-600 leading-relaxed">極簡雙賽道與起終點線，史萊姆依曲線平順滑行並留下實心軌跡條。</p>
+              <p class="text-xs text-slate-600">極簡雙賽道與起終點線。</p>
             </label>
-
-            <!-- Theme 2: Rocket Orbit -->
-            <label data-theme-card="rocket" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white p-4 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="visual-theme" value="rocket" class="accent-activeBlue w-4 h-4" />
-                  <span class="font-bold text-slate-900 text-sm">火箭軌道推進</span>
-                </div>
-                <svg class="w-8 h-6" viewBox="0 0 40 24" fill="none">
-                  <path d="M10 7H26L35 12L26 17H10V7Z" fill="#2563EB"/>
-                  <path d="M10 7L5 3V9L10 10V7Z" fill="#1E40AF"/>
-                  <path d="M10 17L5 21V15L10 14V17Z" fill="#1E40AF"/>
-                  <circle cx="22" cy="12" r="2.5" fill="#E0F2FE"/>
-                </svg>
+            <label data-theme-card="rocket" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <input type="radio" name="visual-theme" value="rocket" class="accent-activeBlue w-4 h-4" />
+                <span class="font-bold text-slate-900 text-sm">火箭軌道推進</span>
               </div>
-              <p class="text-xs text-slate-600 leading-relaxed">發射台至對接環水平軌道，向量火箭平穩推進（無火花干擾）。</p>
+              <p class="text-xs text-slate-600">發射台至對接環水平軌道。</p>
             </label>
-
-            <!-- Theme 3: Potion Charging -->
-            <label data-theme-card="potion" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white p-4 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2">
-                  <input type="radio" name="visual-theme" value="potion" class="accent-activeBlue w-4 h-4" />
-                  <span class="font-bold text-slate-900 text-sm">魔藥能量充能</span>
-                </div>
-                <svg class="w-8 h-6" viewBox="0 0 40 22" fill="none">
-                  <rect x="3" y="4" width="32" height="14" rx="7" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
-                  <rect x="4" y="5" width="20" height="12" rx="6" fill="#2563EB"/>
-                  <rect x="35" y="7" width="3" height="8" rx="1" fill="#475569"/>
-                </svg>
+            <label data-theme-card="potion" class="theme-card cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
+              <div class="flex items-center gap-2 mb-1">
+                <input type="radio" name="visual-theme" value="potion" class="accent-activeBlue w-4 h-4" />
+                <span class="font-bold text-slate-900 text-sm">魔藥能量充能</span>
               </div>
-              <p class="text-xs text-slate-600 leading-relaxed">實驗室水平玻璃管，純淨液面自左向右穩定充能並封存。</p>
+              <p class="text-xs text-slate-600">實驗室水平玻璃管液面充能。</p>
             </label>
           </div>
         </div>
 
-        <!-- Mode Selector -->
         <div class="mb-6">
-          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇施測模式 (Experiment Mode)</p>
+          <p class="text-xs font-semibold text-slate-700 mb-2.5">選擇施測模式</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label id="card-mode-demo" class="cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition flex flex-col justify-between">
-              <div class="flex items-start justify-between gap-2">
+            <label id="card-mode-demo" class="cursor-pointer rounded-xl border-2 border-activeBlue bg-blue-50/50 p-4 transition">
+              <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <input type="radio" name="exp-mode" value="demo" checked class="accent-activeBlue w-4 h-4" />
                   <span class="font-bold text-slate-900 text-sm sm:text-base">快速體驗 Demo 模式</span>
                 </div>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-activeBlue text-white">預設 · 14 場主賽</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-activeBlue text-white">14 場主賽</span>
               </div>
-              <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                2 場教學賽 + 2 回合 × 7 場（10 場精選代表性 5.5s 正式配對 + 4 場隱藏哨兵題；每回合 3 張重播券）。約 2.5 分鐘。
-              </p>
+              <p class="text-xs text-slate-600 mt-2">2 場教學 + 2 回合 × 7 場，適合快速測試 Google 試算表收案。</p>
             </label>
-
-            <label id="card-mode-full" class="cursor-pointer rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white p-4 transition flex flex-col justify-between">
-              <div class="flex items-start justify-between gap-2">
+            <label id="card-mode-full" class="cursor-pointer rounded-xl border-2 border-slate-200 bg-white p-4 transition">
+              <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <input type="radio" name="exp-mode" value="full" class="accent-activeBlue w-4 h-4" />
                   <span class="font-bold text-slate-900 text-sm sm:text-base">完整正式實驗模式</span>
                 </div>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Full · 54 場主賽</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">54 場主賽</span>
               </div>
-              <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-                3 場教學賽 + 3 回合 × 18 場（完整 45 場原論文配對 @ 5.5s + 9 場隱藏哨兵題 @ 4.0/4.5s vs 5.5s；每回合 5 張重播券）。約 15–18 分鐘。
-              </p>
+              <p class="text-xs text-slate-600 mt-2">3 場教學 + 3 回合 × 18 場（完整 45 配對 + 9 哨兵）。</p>
             </label>
           </div>
         </div>
 
-        <!-- Start CTA -->
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-          <p class="text-xs text-slate-400">
-            全程靜音 · 無讀秒器 · 無百分比數字 · 使用 <code class="text-slate-600">rAF + performance.now()</code> 精密計時
-          </p>
-          <button id="btn-start-exp" type="button" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition active:scale-[0.99]">
-            進入賽場擔任裁判 (Start Arena) →
+          <p class="text-xs text-slate-400">作答自動暫存至 localStorage；完賽自動上傳 Google 試算表，失敗降級下載 CSV。</p>
+          <button id="btn-start-exp" type="button" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition">
+            進入賽場擔任裁判 →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2: TRIAL / ARENA VIEW ==================== -->
+    <!-- SCREEN 2: TRIAL -->
     <section id="screen-trial" class="hidden fade-in">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8 relative overflow-hidden">
-
-        <!-- Neutral Post-Trial Toast Overlay (700ms for Core & Sentinel) -->
-        <div id="neutral-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
-          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-            </svg>
-          </div>
-          <p class="text-lg font-bold text-slate-800">✓ 判決與籌碼已封存，裁判津貼 +10 籌碼</p>
-          <p class="text-xs text-slate-500 mt-1">Verdict &amp; wager sealed · Referee allowance +10 chips</p>
+        <div id="neutral-overlay" class="hidden absolute inset-0 bg-white/95 z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-doneGreen flex items-center justify-center mb-3 text-xl font-bold">✓</div>
+          <p class="text-lg font-bold text-slate-800">判決與籌碼已封存，裁判津貼 +10 籌碼</p>
+          <p class="text-xs text-slate-500 mt-1">已同步寫入本機暫存備份</p>
         </div>
 
-        <!-- Practice Feedback Overlay (Instant correctness & chip feedback) -->
-        <div id="practice-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
+        <div id="practice-overlay" class="hidden absolute inset-0 bg-white/95 z-20 flex flex-col items-center justify-center p-6 text-center fade-in">
           <div id="practice-icon" class="w-12 h-12 rounded-full flex items-center justify-center mb-3 text-xl font-bold"></div>
           <h3 id="practice-title" class="text-lg font-bold text-slate-900"></h3>
           <p id="practice-detail" class="text-sm text-slate-600 mt-2 max-w-md leading-relaxed"></p>
-          <button id="btn-practice-next" type="button" class="mt-6 px-6 py-2.5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white text-sm font-semibold transition">
-            繼續下一場 (Next) →
-          </button>
+          <button id="btn-practice-next" type="button" class="mt-6 px-6 py-2.5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white text-sm font-semibold transition">繼續下一場 →</button>
         </div>
 
-        <!-- Arena Track Header -->
         <div class="relay-track-outer flex items-center justify-between text-xs text-slate-500 mb-4 pb-2 border-b border-slate-100">
-          <span id="arena-theme-label" class="font-semibold text-slate-700">史萊姆短跑接力 · Slime Sprint Relay</span>
+          <span id="arena-theme-label" class="font-semibold text-slate-700">史萊姆短跑接力</span>
           <span class="text-slate-400">串聯接力：A 完成 100% 後 B 自動出發</span>
         </div>
 
-        <!-- Dual Calibrated Tracks (Rendered dynamically per theme, exact 600px max-width) -->
-        <div id="arena-tracks" class="relay-track-outer space-y-6 my-4">
-          <!-- Track A -->
+        <div class="relay-track-outer space-y-6 my-4">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span id="label-a" class="text-sm sm:text-base font-bold text-slate-800">選手 A (Runner A)</span>
-              <span id="status-a" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中 Waiting</span>
+              <span id="label-a" class="text-sm sm:text-base font-bold text-slate-800">選手 A</span>
+              <span id="status-a" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中</span>
             </div>
             <div id="track-container-a"></div>
           </div>
-
-          <!-- Track B -->
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span id="label-b" class="text-sm sm:text-base font-bold text-slate-800">選手 B (Runner B)</span>
-              <span id="status-b" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中 Waiting</span>
+              <span id="label-b" class="text-sm sm:text-base font-bold text-slate-800">選手 B</span>
+              <span id="status-b" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500">待機中</span>
             </div>
             <div id="track-container-b"></div>
           </div>
         </div>
 
-        <!-- Status Hint & Replay Ticket Button -->
         <div class="relay-track-outer mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <p id="lock-hint" class="text-xs text-slate-500">
-            請完整觀看 A 與 B 接力抵達終點後再進行判決與下注
-          </p>
-          <button id="btn-replay" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium transition cursor-not-allowed">
+          <p id="lock-hint" class="text-xs text-slate-500">請完整觀看 A 與 B 接力抵達終點後再進行判決與下注</p>
+          <button id="btn-replay" type="button" disabled class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium cursor-not-allowed">
             <span>🎟️ 使用重播券重看</span>
             <span id="btn-replay-count" class="px-1.5 py-0.5 rounded bg-white/80 text-xs font-semibold">剩 3 張</span>
-            <kbd class="hidden sm:inline px-1.5 py-0.5 bg-white/80 border border-slate-300 rounded text-[11px] font-mono">R</kbd>
           </button>
         </div>
 
-        <!-- Judgment + Confidence Wager Panel -->
         <div class="relay-track-outer mt-5 space-y-4">
-          <!-- Step 1: Verdict Buttons -->
-          <div>
-            <p class="text-xs font-semibold text-slate-600 mb-2">1. 選擇體感較快者 (Verdict)</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button type="button" data-choice="A" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
-                <kbd class="px-1.5 py-0.5 bg-white/80 border border-slate-300 rounded text-xs font-mono">←</kbd>
-                <span>A 選手較快</span>
-              </button>
-              <button type="button" data-choice="Equal" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
-                <kbd class="px-1.5 py-0.5 bg-white/80 border border-slate-300 rounded text-xs font-mono">↓</kbd>
-                <span>平手 (Equal)</span>
-              </button>
-              <button type="button" data-choice="B" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
-                <kbd class="px-1.5 py-0.5 bg-white/80 border border-slate-300 rounded text-xs font-mono">→</kbd>
-                <span>B 選手較快</span>
-              </button>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-choice="A" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">← A 選手較快</button>
+            <button type="button" data-choice="Equal" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">↓ 平手 (Equal)</button>
+            <button type="button" data-choice="B" disabled class="verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed">→ B 選手較快</button>
           </div>
 
-          <!-- Step 2: Confidence Wager + Confirm -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 pt-1">
-            <div class="flex-1">
-              <p class="text-xs font-semibold text-slate-600 mb-2">2. 信心籌碼下注 (Confidence Wager)</p>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-wager="10" data-level="low" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold transition cursor-not-allowed">
-                  <span class="block">🪙 10 籌碼</span>
-                  <span class="text-[10px] font-normal">低把握 [1]</span>
-                </button>
-                <button type="button" data-wager="25" data-level="medium" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold transition cursor-not-allowed">
-                  <span class="block">🪙 25 籌碼</span>
-                  <span class="text-[10px] font-normal">中把握 [2]</span>
-                </button>
-                <button type="button" data-wager="50" data-level="high" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold transition cursor-not-allowed">
-                  <span class="block">🪙 50 籌碼</span>
-                  <span class="text-[10px] font-normal">高把握 [3]</span>
-                </button>
-              </div>
+            <div class="grid grid-cols-3 gap-2 flex-1">
+              <button type="button" data-wager="10" data-level="low" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 10 [1]</button>
+              <button type="button" data-wager="25" data-level="medium" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 25 [2]</button>
+              <button type="button" data-wager="50" data-level="high" disabled class="wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">🪙 50 [3]</button>
             </div>
-
-            <button id="btn-confirm" type="button" disabled class="sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm transition cursor-not-allowed flex items-center justify-center gap-2">
-              <span>鎖定判決與下注</span>
-              <kbd class="px-1.5 py-0.5 bg-white/30 rounded text-[11px] font-mono">Enter</kbd>
-            </button>
+            <button id="btn-confirm" type="button" disabled class="sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed">鎖定判決與下注</button>
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- ==================== SCREEN 3: HEAT PHOTO-FINISH AUDIT ==================== -->
+    <!-- SCREEN 3: AUDIT -->
     <section id="screen-audit" class="hidden fade-in">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-10 max-w-2xl mx-auto text-center">
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-chipAmber bg-amber-50 px-3 py-1 rounded-full mb-3">
-          回合終點攝影抽檢結算 · Heat Photo-Finish Audit
-        </span>
         <h2 id="audit-heading" class="text-2xl font-bold text-slate-900">第 1 回合賽事完成！</h2>
-        <p class="text-sm text-slate-500 mt-1">終點高速攝影機已完成本回合抽檢場次的精準度稽核</p>
-
         <div class="grid grid-cols-3 gap-3 my-6">
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500 font-medium">攝影抽檢命中</p>
-            <p id="audit-hit-rate" class="text-xl sm:text-2xl font-bold text-activeBlue mt-1">2 / 2</p>
+            <p class="text-xs text-slate-500">攝影抽檢命中</p>
+            <p id="audit-hit-rate" class="text-2xl font-bold text-activeBlue mt-1">0 / 0</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500 font-medium">2× 獎金派發</p>
-            <p id="audit-bonus" class="text-xl sm:text-2xl font-bold text-doneGreen mt-1">+100 🪙</p>
+            <p class="text-xs text-slate-500">2× 獎金派發</p>
+            <p id="audit-bonus" class="text-2xl font-bold text-doneGreen mt-1">+0 🪙</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500 font-medium">目前總籌碼</p>
-            <p id="audit-total-chips" class="text-xl sm:text-2xl font-bold text-chipAmber mt-1">670 🪙</p>
+            <p class="text-xs text-slate-500">目前總籌碼</p>
+            <p id="audit-total-chips" class="text-2xl font-bold text-chipAmber mt-1">500 🪙</p>
           </div>
         </div>
-
-        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-6 flex items-center justify-center gap-3">
-          <span class="text-2xl">🏅</span>
-          <div class="text-left">
-            <p class="text-xs font-semibold text-amber-800 uppercase tracking-wide">獲得裁判徽章 Referee Badge</p>
-            <p id="audit-badge-name" class="text-sm font-bold text-slate-900">鷹眼主審徽章</p>
-          </div>
-        </div>
-
-        <p id="audit-refill-note" class="text-xs text-slate-500 mb-6">
-          下一回合將自動補充重播券 🎟️，請稍作深呼吸休息 10 秒後繼續。
-        </p>
-
-        <button id="btn-next-heat" type="button" class="px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition">
-          進入下一回合 (Next Heat) →
-        </button>
+        <p id="audit-badge-name" class="text-sm font-bold text-slate-900 mb-2"></p>
+        <p id="audit-refill-note" class="text-xs text-slate-500 mb-6"></p>
+        <button id="btn-next-heat" type="button" class="px-8 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm sm:text-base transition">進入下一回合 →</button>
       </div>
     </section>
 
-    <!-- ==================== SCREEN 4: END SCREEN, UX SURVEY & DIAGNOSTICS ==================== -->
+    <!-- SCREEN 4: DEBRIEF -->
     <section id="screen-debrief" class="hidden fade-in space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
           <div>
-            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-doneGreen bg-emerald-50 px-2.5 py-1 rounded-md mb-2">
-              全賽事結案報告 · Session Complete
-            </span>
+            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-doneGreen bg-emerald-50 px-2.5 py-1 rounded-md mb-2">Session Complete</span>
             <h2 class="text-2xl font-bold text-slate-900">感謝您完成本次裁判評測任務！</h2>
           </div>
           <div class="text-right">
-            <p class="text-xs text-slate-500">裁判榮譽稱號 Referee Title</p>
-            <p id="debrief-rank" class="text-lg font-bold text-activeBlue">國際認證主審</p>
+            <p class="text-xs text-slate-500">裁判榮譽稱號</p>
+            <p id="debrief-rank" class="text-lg font-bold text-activeBlue">-</p>
           </div>
+        </div>
+
+        <!-- Upload Status Banner -->
+        <div id="upload-status-box" class="rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-slate-200 text-slate-700">
+          <span id="upload-status-text">正在自動上傳至 Google 試算表...</span>
+          <button id="btn-retry-upload" type="button" class="hidden px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">重新上傳</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
-            <p class="text-xs text-slate-500">最終虛擬籌碼 Final Bankroll</p>
+            <p class="text-xs text-slate-500">最終虛擬籌碼</p>
             <p id="debrief-chips" class="text-2xl font-bold text-chipAmber mt-1">500 🪙</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 sm:col-span-2">
-            <p class="text-xs text-slate-500 mb-2">獲得徽章 Badges Earned</p>
+            <p class="text-xs text-slate-500 mb-2">獲得徽章</p>
             <div id="debrief-badges" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <!-- 4-Item UX Mini-Survey -->
-        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/70 space-y-5 mb-6">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">賽後簡短體驗問卷 (Post-Experiment UX Mini-Survey)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">第 1–3 題為 5 點量表（1 = 非常不同意 / 非常低，5 = 非常同意 / 非常高），填答結果將一併匯出至 CSV。</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <p class="text-sm font-medium text-slate-800">1. 整體趣味性與投入度：這個接力賽與裁判任務讓我覺得有趣且願意投入 (Engagement / Interesting)</p>
-            <div class="flex items-center gap-3 pt-1 text-sm">
-              <span class="text-xs text-slate-400">1</span>
-              <label class="cursor-pointer"><input type="radio" name="ux_engagement" value="1" class="accent-activeBlue"> 1</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_engagement" value="2" class="accent-activeBlue"> 2</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_engagement" value="3" class="accent-activeBlue"> 3</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_engagement" value="4" class="accent-activeBlue"> 4</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_engagement" value="5" class="accent-activeBlue"> 5</label>
-              <span class="text-xs text-slate-400">5</span>
+        <!-- UX Survey -->
+        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/70 space-y-4 mb-6">
+          <h3 class="text-sm font-bold text-slate-900">賽後簡短體驗問卷</h3>
+          <div class="space-y-1 text-sm">
+            <p>1. 整體趣味性與投入度 (1–5)</p>
+            <div class="flex gap-4">
+              <label><input type="radio" name="ux_engagement" value="1"> 1</label>
+              <label><input type="radio" name="ux_engagement" value="2"> 2</label>
+              <label><input type="radio" name="ux_engagement" value="3"> 3</label>
+              <label><input type="radio" name="ux_engagement" value="4"> 4</label>
+              <label><input type="radio" name="ux_engagement" value="5"> 5</label>
             </div>
           </div>
-
-          <div class="space-y-1.5">
-            <p class="text-sm font-medium text-slate-800">2. 視覺干擾檢核：角色／充能管等視覺主題是否干擾您對速度的判斷？ (Visual Distraction; 1 = 完全不干擾, 5 = 非常干擾)</p>
-            <div class="flex items-center gap-3 pt-1 text-sm">
-              <span class="text-xs text-slate-400">1</span>
-              <label class="cursor-pointer"><input type="radio" name="ux_distraction" value="1" class="accent-activeBlue"> 1</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_distraction" value="2" class="accent-activeBlue"> 2</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_distraction" value="3" class="accent-activeBlue"> 3</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_distraction" value="4" class="accent-activeBlue"> 4</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_distraction" value="5" class="accent-activeBlue"> 5</label>
-              <span class="text-xs text-slate-400">5</span>
+          <div class="space-y-1 text-sm">
+            <p>2. 視覺干擾檢核 (1 = 完全不干擾, 5 = 非常干擾)</p>
+            <div class="flex gap-4">
+              <label><input type="radio" name="ux_distraction" value="1"> 1</label>
+              <label><input type="radio" name="ux_distraction" value="2"> 2</label>
+              <label><input type="radio" name="ux_distraction" value="3"> 3</label>
+              <label><input type="radio" name="ux_distraction" value="4"> 4</label>
+              <label><input type="radio" name="ux_distraction" value="5"> 5</label>
             </div>
           </div>
-
-          <div class="space-y-1.5">
-            <p class="text-sm font-medium text-slate-800">3. 策略專注度：有限重播券與信心籌碼下注是否讓您更專注觀察每場速度差異？ (Strategic Focus)</p>
-            <div class="flex items-center gap-3 pt-1 text-sm">
-              <span class="text-xs text-slate-400">1</span>
-              <label class="cursor-pointer"><input type="radio" name="ux_betting_focus" value="1" class="accent-activeBlue"> 1</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_betting_focus" value="2" class="accent-activeBlue"> 2</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_betting_focus" value="3" class="accent-activeBlue"> 3</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_betting_focus" value="4" class="accent-activeBlue"> 4</label>
-              <label class="cursor-pointer"><input type="radio" name="ux_betting_focus" value="5" class="accent-activeBlue"> 5</label>
-              <span class="text-xs text-slate-400">5</span>
+          <div class="space-y-1 text-sm">
+            <p>3. 策略專注度 (1–5)</p>
+            <div class="flex gap-4">
+              <label><input type="radio" name="ux_betting_focus" value="1"> 1</label>
+              <label><input type="radio" name="ux_betting_focus" value="2"> 2</label>
+              <label><input type="radio" name="ux_betting_focus" value="3"> 3</label>
+              <label><input type="radio" name="ux_betting_focus" value="4"> 4</label>
+              <label><input type="radio" name="ux_betting_focus" value="5"> 5</label>
             </div>
           </div>
-
-          <div class="space-y-1.5">
-            <p class="text-sm font-medium text-slate-800">4. 操弄檢核 (Manipulation Check)：您覺得主賽場次中，大約有多少比例其實兩位選手耗時完全相同？</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs sm:text-sm">
-              <label class="cursor-pointer bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 hover:border-activeBlue">
-                <input type="radio" name="ux_manipulation_check" value="幾乎沒有" class="accent-activeBlue"> 幾乎沒有
-              </label>
-              <label class="cursor-pointer bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 hover:border-activeBlue">
-                <input type="radio" name="ux_manipulation_check" value="約一半" class="accent-activeBlue"> 約一半
-              </label>
-              <label class="cursor-pointer bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 hover:border-activeBlue">
-                <input type="radio" name="ux_manipulation_check" value="大部分其實都一樣" class="accent-activeBlue"> 大部分其實都一樣
-              </label>
-              <label class="cursor-pointer bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 hover:border-activeBlue">
-                <input type="radio" name="ux_manipulation_check" value="不確定" class="accent-activeBlue"> 不確定
-              </label>
+          <div class="space-y-1 text-sm">
+            <p>4. 操弄檢核：主賽中約有多少比例兩位選手耗時完全相同？</p>
+            <div class="flex flex-wrap gap-3">
+              <label><input type="radio" name="ux_manipulation_check" value="幾乎沒有"> 幾乎沒有</label>
+              <label><input type="radio" name="ux_manipulation_check" value="約一半"> 約一半</label>
+              <label><input type="radio" name="ux_manipulation_check" value="大部分其實都一樣"> 大部分其實都一樣</label>
+              <label><input type="radio" name="ux_manipulation_check" value="不確定"> 不確定</label>
             </div>
           </div>
         </div>
 
-        <!-- Export & Restart -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button id="btn-download-csv" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            匯出完整 CSV (UTF-8 BOM)
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-submit-cloud" type="button" class="px-5 py-3 rounded-xl bg-doneGreen hover:bg-emerald-700 text-white font-semibold text-sm transition">
+              重新送出至 Google 試算表
+            </button>
+            <button id="btn-download-csv" type="button" class="px-5 py-3 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-semibold text-sm transition">
+              匯出本機 CSV 備份
+            </button>
+          </div>
           <button id="btn-restart" type="button" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
-            重新開始新受試者 (New Session)
+            重新開始新受試者
           </button>
         </div>
       </div>
 
-      <!-- Researcher Diagnostic Dashboard -->
-      <details class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden group" open>
-        <summary class="px-6 py-4 cursor-pointer select-none flex items-center justify-between font-semibold text-slate-800 hover:bg-slate-50 transition">
-          <span class="flex items-center gap-2 text-sm sm:text-base">
-            <svg class="w-4 h-4 text-activeBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-            </svg>
-            研究員診斷儀表板 (Researcher Diagnostic Dashboard)
-          </span>
-          <span class="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-        </summary>
-        <div class="px-6 pb-6 pt-3 border-t border-slate-100 space-y-6">
-          <!-- Key Metrics -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-              <p class="text-[11px] text-slate-500">哨兵題正確率</p>
-              <p id="diag-sentinel" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">-</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-              <p class="text-[11px] text-slate-500">總獎金 / 總籌碼</p>
-              <p id="diag-chips" class="text-base sm:text-lg font-bold text-chipAmber mt-0.5">-</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-              <p class="text-[11px] text-slate-500">已使用重播券</p>
-              <p id="diag-replays" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-              <p class="text-[11px] text-slate-500">平均下注 (正式 / 哨兵)</p>
-              <p id="diag-wager" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">-</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 col-span-2 sm:col-span-1">
-              <p class="text-[11px] text-slate-500">順序偏誤 (A / 平 / B)</p>
-              <p id="diag-order-bias" class="text-sm sm:text-base font-bold text-activeBlue mt-0.5">-</p>
-            </div>
+      <details class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden" open>
+        <summary class="px-6 py-4 cursor-pointer font-semibold text-slate-800">研究員診斷儀表板</summary>
+        <div class="px-6 pb-6 pt-3 border-t border-slate-100 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">哨兵題正確率</p><p id="diag-sentinel" class="font-bold">-</p></div>
+            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">總獎金 / 總籌碼</p><p id="diag-chips" class="font-bold">-</p></div>
+            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">已使用重播券</p><p id="diag-replays" class="font-bold">0</p></div>
+            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">平均下注</p><p id="diag-wager" class="font-bold">-</p></div>
+            <div class="bg-slate-50 rounded-xl p-3 border"><p class="text-[11px] text-slate-500">順序偏誤</p><p id="diag-order-bias" class="font-bold">-</p></div>
           </div>
-
-          <!-- Per-Function Perceived Speed Ranking Table -->
-          <div>
-            <h4 class="text-xs font-semibold text-slate-700 mb-2.5">
-              九種進度函數主觀速度排名表（僅統計正式 5.5s 配對題之平均偏好分數 Mean Preference Score，範圍 -1.00 ~ +1.00）
-            </h4>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <tr>
-                    <th class="py-2.5 px-3 font-semibold">排名</th>
-                    <th class="py-2.5 px-3 font-semibold">函數名稱 Function</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">出現次數</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">被判較快</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">被判較慢</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">平均偏好分數</th>
-                  </tr>
-                </thead>
-                <tbody id="diag-ranking-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b">
+                <tr>
+                  <th class="py-2 px-3">排名</th><th class="py-2 px-3">函數</th><th class="py-2 px-3 text-right">次數</th>
+                  <th class="py-2 px-3 text-right">較快</th><th class="py-2 px-3 text-right">較慢</th><th class="py-2 px-3 text-right">平均偏好</th>
+                </tr>
+              </thead>
+              <tbody id="diag-ranking-body" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
       </details>
     </section>
-
   </main>
 
-  <!-- ==================== MODAL: CURVE & THEME SANDBOX ==================== -->
-  <div id="modal-sandbox" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl p-6 fade-in max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">曲線與主題預覽器 (Curve &amp; Theme Sandbox)</h3>
-          <p class="text-xs text-slate-500">自由檢視九種函數的數學曲線 f(x) 與三種視覺換皮之 5.5 秒實測動態</p>
-        </div>
-        <button id="btn-close-sandbox" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-          ✕
-        </button>
+  <!-- SANDBOX MODAL -->
+  <div id="modal-sandbox" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border w-full max-w-2xl p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 class="font-bold text-slate-900">曲線與主題預覽器</h3>
+        <button id="btn-close-sandbox" type="button" class="text-slate-400 hover:text-slate-700">✕</button>
       </div>
-
-      <!-- Controls -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-        <div>
-          <label for="sb-func" class="block text-xs font-semibold text-slate-700 mb-1">選擇進度函數 (Function)</label>
-          <select id="sb-func" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-        </div>
-        <div>
-          <label for="sb-theme" class="block text-xs font-semibold text-slate-700 mb-1">選擇視覺換皮主題 (Visual Theme)</label>
-          <select id="sb-theme" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-            <option value="slime">史萊姆短跑接力 (Slime Sprint Relay)</option>
-            <option value="rocket">火箭軌道推進 (Rocket Orbit Thrust)</option>
-            <option value="potion">魔藥能量充能 (Potion Energy Charging)</option>
-          </select>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <select id="sb-func" class="px-3 py-2 rounded-xl border text-sm bg-white"></select>
+        <select id="sb-theme" class="px-3 py-2 rounded-xl border text-sm bg-white">
+          <option value="slime">史萊姆短跑接力</option>
+          <option value="rocket">火箭軌道推進</option>
+          <option value="potion">魔藥能量充能</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border mb-4">
+        <svg id="sb-svg-plot" viewBox="0 0 220 150" class="w-48 h-32 bg-white rounded border shrink-0"></svg>
+        <div class="text-xs space-y-1">
+          <p id="sb-func-title" class="font-bold text-slate-900"></p>
+          <p id="sb-func-eq" class="font-mono text-[11px] text-slate-600"></p>
         </div>
       </div>
-
-      <!-- Live SVG Plot of f(x) -->
-      <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 mb-5 flex flex-col sm:flex-row items-center gap-4">
-        <svg id="sb-svg-plot" viewBox="0 0 220 150" class="w-52 h-36 shrink-0 bg-white rounded-lg border border-slate-200"></svg>
-        <div class="text-xs text-slate-600 space-y-1.5">
-          <p class="font-bold text-slate-900 text-sm" id="sb-func-title">Fast Power</p>
-          <p id="sb-func-eq" class="font-mono text-[11px] bg-white px-2 py-1 rounded border border-slate-200 text-slate-700">f(x) = (x + (1 - x) / 2)^8</p>
-          <p class="text-slate-500">虛線為 Linear 線性基準，藍線為所選函數曲線；實心圓點於播放時即時追蹤 (x, f(x))。</p>
-        </div>
-      </div>
-
-      <!-- Live Theme Track Preview -->
-      <div class="mb-6">
-        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
-          <span>動態預覽軌道 (5.5 秒)</span>
-          <span id="sb-status" class="text-slate-400">待機中 Waiting</span>
-        </div>
+      <div class="mb-4">
+        <div class="flex justify-between text-xs mb-1"><span>動態預覽 (5.5s)</span><span id="sb-status">待機中</span></div>
         <div id="sb-track-container"></div>
       </div>
-
-      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-        <button id="btn-sb-reset" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium">
-          重設
-        </button>
-        <button id="btn-sb-play" type="button" class="px-5 py-2 rounded-xl bg-activeBlue hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
-          ▶ 播放 5.5 秒測試
-        </button>
+      <div class="flex justify-end gap-2">
+        <button id="btn-sb-reset" type="button" class="px-4 py-2 rounded-xl border text-xs font-medium">重設</button>
+        <button id="btn-sb-play" type="button" class="px-5 py-2 rounded-xl bg-activeBlue text-white text-xs font-semibold">▶ 播放 5.5 秒測試</button>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="py-4 text-center text-[11px] text-slate-400">
-    Sprint Relay &amp; Energy Charging Experiment · Based on Harrison, Amento, Kuznetsov, &amp; Bell (UIST '07)
-  </footer>
-
-  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
   <script>
-    /**
-     * 1. Exact Nine Progress Bar Functions (Harrison et al., 2007, Table 1)
-     */
-    const FUNC_NAMES = [
-      'Linear',
-      'Early Pause',
-      'Late Pause',
-      'Slow Wavy',
-      'Fast Wavy',
-      'Power',
-      'Inverse Power',
-      'Fast Power',
-      'Inv. Fast Power'
-    ];
+    // ==================== CONFIG (填入你的 Google Apps Script Web App 網址) ====================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyn1ckRS455fC0XrWto0yAgl3IA3lqkfZxyj7nvT8sn4AXNYx-KgRfOu6W4WnICNhC7/exec'; // 例如: 'https://script.google.com/macros/s/AKfycb.../exec'
+    const UPLOAD_TOKEN = '';    // 若 Code.gs 有設 EXPECTED_TOKEN，這裡填同一組字串
+    const UPLOAD_TIMEOUT_MS = 9000;
+    const DRAFT_STORAGE_KEY = 'relay_exp_draft_v1';
 
+    // ==================== FUNCTIONS & CONSTANTS ====================
+    const FUNC_NAMES = ['Linear','Early Pause','Late Pause','Slow Wavy','Fast Wavy','Power','Inverse Power','Fast Power','Inv. Fast Power'];
     const FUNCTIONS = {
-      'Linear':          (x) => x,
-      'Early Pause':     (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / -8,
-      'Late Pause':      (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / 8,
-      'Slow Wavy':       (x) => x + Math.sin(x * Math.PI * 5) / 20,
-      'Fast Wavy':       (x) => x + Math.sin(x * Math.PI * 20) / 80,
-      'Power':           (x) => Math.pow(x + (1 - x) * 0.03, 2),
-      'Inverse Power':   (x) => 1 + Math.pow(1 - x, 1.5) * -1,
-      'Fast Power':      (x) => Math.pow(x + (1 - x) / 2, 8),
+      'Linear': (x) => x,
+      'Early Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / -8,
+      'Late Pause': (x) => x + (1 - Math.sin(x * Math.PI * 2 + Math.PI / 2)) / 8,
+      'Slow Wavy': (x) => x + Math.sin(x * Math.PI * 5) / 20,
+      'Fast Wavy': (x) => x + Math.sin(x * Math.PI * 20) / 80,
+      'Power': (x) => Math.pow(x + (1 - x) * 0.03, 2),
+      'Inverse Power': (x) => 1 + Math.pow(1 - x, 1.5) * -1,
+      'Fast Power': (x) => Math.pow(x + (1 - x) / 2, 8),
       'Inv. Fast Power': (x) => 1 + Math.pow(1 - x, 3) * -1
     };
-
     const FUNC_EQ_TEXT = {
-      'Linear':          'f(x) = x',
-      'Early Pause':     'f(x) = x + (1 - sin(2πx + π/2)) / -8',
-      'Late Pause':      'f(x) = x + (1 - sin(2πx + π/2)) / 8',
-      'Slow Wavy':       'f(x) = x + sin(5πx) / 20',
-      'Fast Wavy':       'f(x) = x + sin(20πx) / 80',
-      'Power':           'f(x) = (x + (1 - x) * 0.03)^2',
-      'Inverse Power':   'f(x) = 1 - (1 - x)^1.5',
-      'Fast Power':      'f(x) = (x + (1 - x) / 2)^8',
-      'Inv. Fast Power': 'f(x) = 1 - (1 - x)^3'
+      'Linear': 'f(x) = x', 'Early Pause': 'f(x) = x - (1 - sin(2πx + π/2)) / 8',
+      'Late Pause': 'f(x) = x + (1 - sin(2πx + π/2)) / 8', 'Slow Wavy': 'f(x) = x + sin(5πx) / 20',
+      'Fast Wavy': 'f(x) = x + sin(20πx) / 80', 'Power': 'f(x) = (x + (1-x)*0.03)^2',
+      'Inverse Power': 'f(x) = 1 - (1-x)^1.5', 'Fast Power': 'f(x) = (x + (1-x)/2)^8',
+      'Inv. Fast Power': 'f(x) = 1 - (1-x)^3'
     };
-
     const THEME_META = {
-      slime:  { title: '史萊姆短跑接力 · Slime Sprint Relay',   unitA: '史萊姆 A (Slime A)',   unitB: '史萊姆 B (Slime B)' },
-      rocket: { title: '火箭軌道推進 · Rocket Orbit Thrust',    unitA: '火箭 A (Rocket A)',    unitB: '火箭 B (Rocket B)' },
-      potion: { title: '魔藥能量充能 · Potion Energy Charging', unitA: '充能管 A (Vial A)',    unitB: '充能管 B (Vial B)' }
+      slime:  { title: '史萊姆短跑接力', unitA: '史萊姆 A', unitB: '史萊姆 B' },
+      rocket: { title: '火箭軌道推進',   unitA: '火箭 A',   unitB: '火箭 B' },
+      potion: { title: '魔藥能量充能',   unitA: '充能管 A', unitB: '充能管 B' }
     };
+    const BASELINE_MS = 5500, INITIAL_CHIPS = 500, ALLOWANCE_CHIPS = 10;
 
-    const BASELINE_MS = 5500;
-    const INITIAL_CHIPS = 500;
-    const ALLOWANCE_CHIPS = 10;
-
-    /**
-     * 2. Deterministic Seeded PRNG (FNV-1a + Mulberry32)
-     */
     function hashString(str) {
       let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return h >>> 0;
     }
-
     function mulberry32(seed) {
       return function() {
         let t = (seed += 0x6D2B79F5);
@@ -763,7 +478,6 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-
     function seededShuffle(arr, rng) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -773,213 +487,84 @@
       return a;
     }
 
-    /**
-     * 3. Schedule Generators (Demo: 2 practice + 2x7 main; Full: 3 practice + 3x18 main)
-     */
     function insertSentinels(coreSlice, sentSlice, rng) {
-      const total = coreSlice.length + sentSlice.length;
-      const maxSlot = total - 2;
+      const total = coreSlice.length + sentSlice.length, maxSlot = total - 2;
       let slots = null;
       for (let attempt = 0; attempt < 300; attempt++) {
         const cands = [];
         for (let i = 1; i <= maxSlot; i++) cands.push(i);
         const picked = seededShuffle(cands, rng).slice(0, sentSlice.length).sort((a, b) => a - b);
-        let ok = true;
-        for (let k = 1; k < picked.length; k++) {
-          if (picked[k] - picked[k - 1] < 2) { ok = false; break; }
-        }
-        if (ok) { slots = picked; break; }
+        if (picked.every((v, k) => k === 0 || v - picked[k - 1] >= 2)) { slots = picked; break; }
       }
       if (!slots) slots = sentSlice.map((_, i) => Math.min(1 + i * 3, maxSlot));
-
-      const out = [];
-      let ci = 0, si = 0;
-      for (let pos = 0; pos < total; pos++) {
-        if (si < slots.length && pos === slots[si]) out.push(sentSlice[si++]);
-        else out.push(coreSlice[ci++]);
-      }
+      const out = []; let ci = 0, si = 0;
+      for (let pos = 0; pos < total; pos++) out.push((si < slots.length && pos === slots[si]) ? sentSlice[si++] : coreSlice[ci++]);
       return out;
     }
 
     function generateSchedule(pairId, isReversed, mode) {
       const rng = mulberry32(hashString(`${pairId}::plan2::${mode}`));
       const schedule = [];
-
       if (mode === 'demo') {
-        // 2 Practice Trials
         schedule.push(
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
         );
-
-        // 10 Representative Core Pairs @ 5.5s
-        let demoCore = [
-          ['Linear', 'Fast Power'],
-          ['Late Pause', 'Linear'],
-          ['Power', 'Slow Wavy'],
-          ['Early Pause', 'Inv. Fast Power'],
-          ['Fast Power', 'Slow Wavy'],
-          ['Inverse Power', 'Power'],
-          ['Fast Wavy', 'Linear'],
-          ['Fast Wavy', 'Fast Power'],
-          ['Late Pause', 'Early Pause'],
-          ['Linear', 'Linear']
+        let demoCore = seededShuffle([
+          ['Linear','Fast Power'],['Late Pause','Linear'],['Power','Slow Wavy'],['Early Pause','Inv. Fast Power'],['Fast Power','Slow Wavy'],
+          ['Inverse Power','Power'],['Fast Wavy','Linear'],['Fast Wavy','Fast Power'],['Late Pause','Early Pause'],['Linear','Linear']
         ].map(([fa, fb]) => {
           const flip = fa !== fb && rng() < 0.5;
-          return {
-            trial_type: 'core',
-            func_a: flip ? fb : fa,
-            func_b: flip ? fa : fb,
-            nominal_dur_a_ms: BASELINE_MS,
-            nominal_dur_b_ms: BASELINE_MS
-          };
-        });
-        demoCore = seededShuffle(demoCore, rng);
-
-        // 4 Hidden Sentinels (2 A faster, 2 B faster)
-        let demoSent = [
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Power',       func_b: 'Power',       nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 }
-        ];
-        demoSent = seededShuffle(demoSent, rng);
-
-        // 2 Heats x 7 Trials (5 core + 2 sentinel)
+          return { trial_type: 'core', func_a: flip ? fb : fa, func_b: flip ? fa : fb, nominal_dur_a_ms: BASELINE_MS, nominal_dur_b_ms: BASELINE_MS };
+        }), rng);
+        let demoSent = seededShuffle([
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
+          { trial_type: 'sentinel', func_a: 'Power', func_b: 'Power', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
+          { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 }
+        ], rng);
         for (let h = 0; h < 2; h++) {
-          const merged = insertSentinels(demoCore.slice(h * 5, (h + 1) * 5), demoSent.slice(h * 2, (h + 1) * 2), rng);
-          merged.forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
+          insertSentinels(demoCore.slice(h * 5, (h + 1) * 5), demoSent.slice(h * 2, (h + 1) * 2), rng)
+            .forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
         }
       } else {
-        // FULL MODE: 3 Practice Trials
         schedule.push(
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 3800, nominal_dur_b_ms: 5500 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 3800 },
           { heat_num: 0, trial_type: 'practice', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 5500 }
         );
-
-        // 45 Core Pairs: 36 unique + 9 self-pairs
         const corePool = [];
-        for (let i = 0; i < FUNC_NAMES.length; i++) {
-          for (let j = i; j < FUNC_NAMES.length; j++) {
-            const flip = i !== j && rng() < 0.5;
-            corePool.push({
-              trial_type: 'core',
-              func_a: flip ? FUNC_NAMES[j] : FUNC_NAMES[i],
-              func_b: flip ? FUNC_NAMES[i] : FUNC_NAMES[j],
-              nominal_dur_a_ms: BASELINE_MS,
-              nominal_dur_b_ms: BASELINE_MS
-            });
-          }
+        for (let i = 0; i < FUNC_NAMES.length; i++) for (let j = i; j < FUNC_NAMES.length; j++) {
+          const flip = i !== j && rng() < 0.5;
+          corePool.push({ trial_type: 'core', func_a: flip ? FUNC_NAMES[j] : FUNC_NAMES[i], func_b: flip ? FUNC_NAMES[i] : FUNC_NAMES[j], nominal_dur_a_ms: BASELINE_MS, nominal_dur_b_ms: BASELINE_MS });
         }
         const shuffledCore = seededShuffle(corePool, rng);
-
-        // 9 Hidden Sentinels (4 A faster, 5 B faster; reversed pair gets 5 A faster, 4 B faster)
-        let sentPool = [
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Power',       func_b: 'Power',       nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 },
+        const sentPool = seededShuffle([
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4000, nominal_dur_b_ms: 5500 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
+          { trial_type: 'sentinel', func_a: 'Power', func_b: 'Power', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4000 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 },
           { trial_type: 'sentinel', func_a: 'Early Pause', func_b: 'Early Pause', nominal_dur_a_ms: 4500, nominal_dur_b_ms: 5500 },
-          { trial_type: 'sentinel', func_a: 'Linear',      func_b: 'Linear',      nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 }
-        ];
-        sentPool = seededShuffle(sentPool, rng);
-
-        // 3 Heats x 18 Trials (15 core + 3 sentinel)
+          { trial_type: 'sentinel', func_a: 'Linear', func_b: 'Linear', nominal_dur_a_ms: 5500, nominal_dur_b_ms: 4500 }
+        ], rng);
         for (let h = 0; h < 3; h++) {
-          const merged = insertSentinels(shuffledCore.slice(h * 15, (h + 1) * 15), sentPool.slice(h * 3, (h + 1) * 3), rng);
-          merged.forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
+          insertSentinels(shuffledCore.slice(h * 15, (h + 1) * 15), sentPool.slice(h * 3, (h + 1) * 3), rng)
+            .forEach(t => schedule.push({ ...t, heat_num: h + 1 }));
         }
       }
-
-      // Paired A/B reversal on all non-practice trials
-      return schedule.map((t, idx) => {
-        if (isReversed === 1 && t.trial_type !== 'practice') {
-          return {
-            ...t,
-            trial_index: idx + 1,
-            func_a: t.func_b,
-            func_b: t.func_a,
-            nominal_dur_a_ms: t.nominal_dur_b_ms,
-            nominal_dur_b_ms: t.nominal_dur_a_ms
-          };
-        }
-        return { ...t, trial_index: idx + 1 };
-      });
+      return schedule.map((t, idx) => (isReversed === 1 && t.trial_type !== 'practice')
+        ? { ...t, trial_index: idx + 1, func_a: t.func_b, func_b: t.func_a, nominal_dur_a_ms: t.nominal_dur_b_ms, nominal_dur_b_ms: t.nominal_dur_a_ms }
+        : { ...t, trial_index: idx + 1 });
     }
 
-    /**
-     * 4. Visual Reskin Track Renderer (3 Restrained Themes)
-     */
     function buildTrackHTML(theme, prefix) {
-      if (theme === 'slime') {
-        return `
-          <div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center">
-            <!-- Start & Finish Lines -->
-            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-slate-400/60 z-10"></div>
-            <div class="absolute right-0 top-0 bottom-0 w-3 finish-checkered border-l border-slate-400 z-10"></div>
-            <!-- Solid Trail Bar -->
-            <div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue"></div>
-            <!-- Calm Vector Slime Runner -->
-            <div id="${prefix}-runner" class="track-runner z-20" style="left: 0%;">
-              <svg id="${prefix}-svg" class="w-9 h-7 drop-shadow-xs" viewBox="0 0 36 26" fill="none">
-                <path class="runner-body" d="M4 21C4 11 10 5 18 5C26 5 32 11 32 21C32 23 30 24 18 24C6 24 4 23 4 21Z" fill="#2563EB"/>
-                <circle cx="22" cy="14" r="2" fill="#FFFFFF"/>
-                <circle cx="27" cy="14" r="2" fill="#FFFFFF"/>
-                <circle cx="22.6" cy="14" r="0.9" fill="#0F172A"/>
-                <circle cx="27.6" cy="14" r="0.9" fill="#0F172A"/>
-              </svg>
-            </div>
-            <!-- Calm Finish Flag Badge (hidden until 100%) -->
-            <span id="${prefix}-flag" class="hidden absolute right-4 z-20 px-2 py-0.5 rounded bg-doneGreen text-white text-[10px] font-bold">🏁 FINISHED</span>
-          </div>
-        `;
-      } else if (theme === 'rocket') {
-        return `
-          <div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center">
-            <!-- Orbital Guide Rail -->
-            <div class="absolute left-2 right-4 top-1/2 -translate-y-1/2 h-0.5 bg-slate-300 z-0"></div>
-            <!-- Docking Ring -->
-            <div class="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-9 rounded-full border-2 border-slate-500 bg-white/80 z-10"></div>
-            <!-- Clean Solid Thrust Bar -->
-            <div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue relative z-10"></div>
-            <!-- Crisp Vector Rocket -->
-            <div id="${prefix}-runner" class="track-runner z-20" style="left: 0%;">
-              <svg id="${prefix}-svg" class="w-10 h-6" viewBox="0 0 40 24" fill="none">
-                <path class="runner-body" d="M10 7H26L35 12L26 17H10V7Z" fill="#2563EB"/>
-                <path class="runner-fin" d="M10 7L5 3V9L10 10V7Z" fill="#1E40AF"/>
-                <path class="runner-fin" d="M10 17L5 21V15L10 14V17Z" fill="#1E40AF"/>
-                <circle cx="22" cy="12" r="2.5" fill="#E0F2FE"/>
-              </svg>
-            </div>
-            <span id="${prefix}-flag" class="hidden absolute right-8 z-20 px-2 py-0.5 rounded bg-doneGreen text-white text-[10px] font-bold">DOCKED</span>
-          </div>
-        `;
-      } else {
-        // Potion Energy Charging
-        return `
-          <div class="relative h-14 flex items-center">
-            <div class="relative flex-1 h-12 bg-slate-100 border-2 border-slate-700 rounded-full overflow-hidden">
-              <!-- Liquid Fill -->
-              <div id="${prefix}-fill" class="track-fill bg-activeBlue"></div>
-              <!-- Static Glass Reflection Overlay -->
-              <div class="absolute inset-0 glass-reflection pointer-events-none"></div>
-              <!-- Subtle Graduation Ticks (No numerals!) -->
-              <div class="absolute inset-0 flex justify-evenly pointer-events-none">
-                <div class="w-px h-3 bg-slate-500/30"></div>
-                <div class="w-px h-3 bg-slate-500/30"></div>
-                <div class="w-px h-3 bg-slate-500/30"></div>
-              </div>
-              <span id="${prefix}-flag" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded-full bg-white/90 text-doneGreen text-[10px] font-bold">SEALED 100%</span>
-            </div>
-            <!-- Vial Cap -->
-            <div class="w-2.5 h-7 bg-slate-600 rounded-r-md -ml-0.5 shrink-0"></div>
-          </div>
-        `;
+      if (theme === 'potion') {
+        return `<div class="relative h-14 flex items-center"><div class="relative flex-1 h-12 bg-slate-100 border-2 border-slate-700 rounded-full overflow-hidden"><div id="${prefix}-fill" class="track-fill bg-activeBlue"></div><div class="absolute inset-0 glass-reflection pointer-events-none"></div><span id="${prefix}-flag" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded-full bg-white/90 text-doneGreen text-[10px] font-bold">SEALED 100%</span></div><div class="w-2.5 h-7 bg-slate-600 rounded-r-md -ml-0.5 shrink-0"></div></div>`;
       }
+      return `<div class="relative h-14 bg-slate-100 border-2 border-slate-700 rounded-xl overflow-hidden flex items-center"><div class="absolute right-0 top-0 bottom-0 w-3 finish-checkered border-l border-slate-400 z-10"></div><div id="${prefix}-fill" class="track-fill bg-activeBlue/25 border-r-2 border-activeBlue"></div><div id="${prefix}-runner" class="track-runner z-20" style="left:0%"><div class="w-6 h-6 rounded-full bg-activeBlue border-2 border-white shadow-xs"></div></div><span id="${prefix}-flag" class="hidden absolute right-4 z-20 px-2 py-0.5 rounded bg-doneGreen text-white text-[10px] font-bold">DONE</span></div>`;
     }
 
     function updateTrackVisual(theme, prefix, progress01, mode) {
@@ -987,251 +572,179 @@
       const fill = document.getElementById(`${prefix}-fill`);
       const runner = document.getElementById(`${prefix}-runner`);
       const flag = document.getElementById(`${prefix}-flag`);
-      const svg = document.getElementById(`${prefix}-svg`);
       if (!fill) return;
-
       fill.style.width = `${pct}%`;
+      if (runner) runner.style.left = `${4 + (pct / 100) * 91}%`;
+      if (theme === 'potion') fill.className = mode === 'finished' ? 'track-fill bg-doneGreen' : 'track-fill bg-activeBlue';
+      else fill.className = mode === 'finished' ? 'track-fill bg-doneGreen/25 border-r-2 border-doneGreen' : 'track-fill bg-activeBlue/25 border-r-2 border-activeBlue';
+      if (flag) flag.classList.toggle('hidden', mode !== 'finished');
+    }
 
-      if (runner) {
-        // Keep sprite neatly within track bounds (4% to 95%)
-        const mappedLeft = 4 + (pct / 100) * 91;
-        runner.style.left = `${mappedLeft}%`;
+    // ==================== STATE & LOCALSTORAGE ====================
+    const state = {
+      screen: 'start', session_id: '', participant_id: 'P01', pair_id: 'G01', is_reversed_pair: 0,
+      mode: 'demo', visual_theme: 'slime', totalHeats: 2, ticketsPerHeat: 3, schedule: [], currentIdx: 0,
+      chips: INITIAL_CHIPS, totalBonusChips: 0, ticketsRemaining: 3, badges: [], records: [],
+      animFrameId: null, isPlaying: false, controlsUnlocked: false, unlockTime: 0,
+      selectedChoice: null, selectedWager: 25, selectedLevel: 'medium',
+      replayCount: 0, tabBlurCount: 0, actualDurA: 0, actualDurB: 0, sbAnimId: null, uploadedOnce: false
+    };
+
+    function saveDraftToLocalStorage() {
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+          session_id: state.session_id,
+          participant_id: state.participant_id,
+          pair_id: state.pair_id,
+          is_reversed_pair: state.is_reversed_pair,
+          mode: state.mode,
+          visual_theme: state.visual_theme,
+          chips: state.chips,
+          totalBonusChips: state.totalBonusChips,
+          badges: state.badges,
+          records: state.records,
+          saved_at: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
+    function clearDraftFromLocalStorage() {
+      try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+    }
+
+    // ==================== GOOGLE SHEETS UPLOAD + CSV FALLBACK ====================
+    function buildPayload() {
+      const getR = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+      return {
+        token: UPLOAD_TOKEN,
+        session_id: state.session_id,
+        session: {
+          session_id: state.session_id,
+          participant_id: state.participant_id,
+          pair_id: state.pair_id,
+          is_reversed_pair: state.is_reversed_pair,
+          mode: state.mode,
+          visual_theme: state.visual_theme,
+          final_chips: state.chips,
+          total_bonus_chips: state.totalBonusChips,
+          trial_count: state.records.length,
+          ux_engagement: getR('ux_engagement'),
+          ux_distraction: getR('ux_distraction'),
+          ux_betting_focus: getR('ux_betting_focus'),
+          ux_manipulation_check: getR('ux_manipulation_check')
+        },
+        trials: state.records
+      };
+    }
+
+    function setUploadBanner(type, text, showRetry = false) {
+      const box = document.getElementById('upload-status-box');
+      const txt = document.getElementById('upload-status-text');
+      const btn = document.getElementById('btn-retry-upload');
+      txt.textContent = text;
+      btn.classList.toggle('hidden', !showRetry);
+      if (type === 'ok') box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border-emerald-200 text-emerald-900';
+      else if (type === 'err') box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-amber-50 border-amber-200 text-amber-900';
+      else box.className = 'rounded-xl border p-4 mb-6 text-sm flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-slate-200 text-slate-700';
+    }
+
+    async function uploadToGoogleSheets({ autoFallbackCsv = false } = {}) {
+      if (!APPS_SCRIPT_URL) {
+        setUploadBanner('err', '尚未設定 APPS_SCRIPT_URL，已自動降級下載 CSV 備份。', true);
+        if (autoFallbackCsv) downloadCSV();
+        return false;
       }
-
-      if (theme === 'potion') {
-        fill.className = mode === 'finished'
-          ? 'track-fill bg-doneGreen'
-          : 'track-fill bg-activeBlue';
-      } else {
-        fill.className = mode === 'finished'
-          ? 'track-fill bg-doneGreen/25 border-r-2 border-doneGreen'
-          : 'track-fill bg-activeBlue/25 border-r-2 border-activeBlue';
-        if (svg) {
-          const body = svg.querySelector('.runner-body');
-          const fins = svg.querySelectorAll('.runner-fin');
-          const color = mode === 'finished' ? '#16A34A' : '#2563EB';
-          const finColor = mode === 'finished' ? '#15803D' : '#1E40AF';
-          if (body) body.setAttribute('fill', color);
-          fins.forEach(f => f.setAttribute('fill', finColor));
-        }
-      }
-
-      if (flag) {
-        flag.classList.toggle('hidden', mode !== 'finished');
+      setUploadBanner('info', '正在自動上傳至 Google 試算表...', false);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildPayload()),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP_${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.error || 'GAS_NOT_OK');
+        state.uploadedOnce = true;
+        clearDraftFromLocalStorage();
+        setUploadBanner('ok', `✓ 已自動寫入 Google 試算表（新增作答 ${data.inserted_trials ?? 0} 筆、摘要 ${data.inserted_session ?? 0} 筆）。`, false);
+        return true;
+      } catch (err) {
+        clearTimeout(timer);
+        setUploadBanner('err', `自動上傳失敗（${err.message || err}），已自動降級下載 CSV，請手動回傳。`, true);
+        if (autoFallbackCsv) downloadCSV();
+        return false;
       }
     }
 
-    /**
-     * 5. Application State
-     */
-    const state = {
-      screen: 'start',
-      participant_id: 'P01',
-      pair_id: 'G01',
-      is_reversed_pair: 0,
-      mode: 'demo',
-      visual_theme: 'slime',
-      totalHeats: 2,
-      ticketsPerHeat: 3,
-      schedule: [],
-      currentIdx: 0,
-      chips: INITIAL_CHIPS,
-      totalBonusChips: 0,
-      ticketsRemaining: 3,
-      badges: [],
-      records: [],
-      // Per-trial runtime
-      animFrameId: null,
-      isPlaying: false,
-      controlsUnlocked: false,
-      unlockTime: 0,
-      selectedChoice: null,
-      selectedWager: 25,
-      selectedLevel: 'medium',
-      replayCount: 0,
-      tabBlurCount: 0,
-      actualDurA: 0,
-      actualDurB: 0,
-      // Sandbox
-      sbAnimId: null
-    };
-
+    // ==================== EXPERIMENT ENGINE ====================
     const screens = {
       start: document.getElementById('screen-start'),
       trial: document.getElementById('screen-trial'),
       audit: document.getElementById('screen-audit'),
       debrief: document.getElementById('screen-debrief')
     };
-
     const elHeaderStatus = document.getElementById('header-status');
-    const elHdrPhase = document.getElementById('hdr-phase');
-    const elHdrHeat = document.getElementById('hdr-heat');
-    const elHdrTrial = document.getElementById('hdr-trial');
-    const elHdrChips = document.getElementById('hdr-chips');
-    const elHdrTickets = document.getElementById('hdr-tickets');
-
-    const elStatusA = document.getElementById('status-a');
-    const elStatusB = document.getElementById('status-b');
-    const elLockHint = document.getElementById('lock-hint');
-    const btnReplay = document.getElementById('btn-replay');
-    const btnReplayCount = document.getElementById('btn-replay-count');
-    const btnConfirm = document.getElementById('btn-confirm');
     const verdictButtons = Array.from(document.querySelectorAll('.verdict-btn'));
     const wagerButtons = Array.from(document.querySelectorAll('.wager-btn'));
+    const btnReplay = document.getElementById('btn-replay');
+    const btnConfirm = document.getElementById('btn-confirm');
 
     function showScreen(name) {
       state.screen = name;
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
-      if (name === 'trial' || name === 'audit') {
-        elHeaderStatus.classList.remove('hidden');
-        elHeaderStatus.classList.add('flex');
-      } else {
-        elHeaderStatus.classList.add('hidden');
-        elHeaderStatus.classList.remove('flex');
-      }
+      elHeaderStatus.classList.toggle('hidden', !(name === 'trial' || name === 'audit'));
+      elHeaderStatus.classList.toggle('flex', (name === 'trial' || name === 'audit'));
     }
 
-    // Viewport width advisory (< 760px)
-    function checkViewport() {
-      document.getElementById('viewport-warning').classList.toggle('hidden', window.innerWidth >= 760);
-    }
-    window.addEventListener('resize', checkViewport);
-    checkViewport();
-
-    // Tab blur tracking during active playback
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && state.screen === 'trial' && state.isPlaying) {
-        state.tabBlurCount += 1;
-      }
-    });
-
-    // Setup card radio highlights
-    document.querySelectorAll('input[name="visual-theme"]').forEach(r => {
-      r.addEventListener('change', (e) => {
-        document.querySelectorAll('.theme-card').forEach(card => {
-          const active = card.dataset.themeCard === e.target.value;
-          card.classList.toggle('border-activeBlue', active);
-          card.classList.toggle('bg-blue-50/50', active);
-          card.classList.toggle('border-slate-200', !active);
-          card.classList.toggle('bg-white', !active);
-        });
-      });
-    });
-
-    document.querySelectorAll('input[name="exp-mode"]').forEach(r => {
-      r.addEventListener('change', (e) => {
-        const isDemo = e.target.value === 'demo';
-        const cDemo = document.getElementById('card-mode-demo');
-        const cFull = document.getElementById('card-mode-full');
-        cDemo.classList.toggle('border-activeBlue', isDemo);
-        cDemo.classList.toggle('bg-blue-50/50', isDemo);
-        cDemo.classList.toggle('border-slate-200', !isDemo);
-        cDemo.classList.toggle('bg-white', !isDemo);
-        cFull.classList.toggle('border-activeBlue', !isDemo);
-        cFull.classList.toggle('bg-blue-50/50', !isDemo);
-        cFull.classList.toggle('border-slate-200', isDemo);
-        cFull.classList.toggle('bg-white', isDemo);
-      });
-    });
-
-    /**
-     * 6. Strict Sequential Relay Engine & Control Lockout
-     */
     function stopAnimation() {
-      if (state.animFrameId !== null) {
-        cancelAnimationFrame(state.animFrameId);
-        state.animFrameId = null;
-      }
+      if (state.animFrameId !== null) { cancelAnimationFrame(state.animFrameId); state.animFrameId = null; }
       state.isPlaying = false;
-    }
-
-    function setStatusBadge(el, text, mode) {
-      el.textContent = text;
-      if (mode === 'waiting') {
-        el.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-500';
-      } else if (mode === 'running') {
-        el.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 text-activeBlue';
-      } else {
-        el.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-doneGreen';
-      }
     }
 
     function updateControlStyles() {
       const trial = state.schedule[state.currentIdx];
       const isPractice = trial && trial.trial_type === 'practice';
       const unlocked = state.controlsUnlocked;
-
-      // Verdict buttons
       verdictButtons.forEach(btn => {
         btn.disabled = !unlocked;
-        const selected = state.selectedChoice === btn.dataset.choice;
-        if (!unlocked) {
-          btn.className = 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed';
-        } else if (selected) {
-          btn.className = 'verdict-btn py-3 px-3 rounded-xl border-2 border-activeBlue bg-blue-50 text-activeBlue font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-xs';
-        } else {
-          btn.className = 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-300 bg-white hover:border-activeBlue/60 text-slate-800 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer';
-        }
+        const sel = state.selectedChoice === btn.dataset.choice;
+        btn.className = !unlocked ? 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 font-semibold text-sm cursor-not-allowed'
+          : sel ? 'verdict-btn py-3 px-3 rounded-xl border-2 border-activeBlue bg-blue-50 text-activeBlue font-bold text-sm cursor-pointer'
+          : 'verdict-btn py-3 px-3 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-semibold text-sm cursor-pointer';
       });
-
-      // Wager buttons
       wagerButtons.forEach(btn => {
         btn.disabled = !unlocked;
-        const selected = Number(btn.dataset.wager) === state.selectedWager;
-        if (!unlocked) {
-          btn.className = 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold transition cursor-not-allowed';
-        } else if (selected) {
-          btn.className = 'wager-btn py-2.5 px-2 rounded-xl border-2 border-chipAmber bg-amber-50 text-amber-900 text-xs font-bold transition cursor-pointer shadow-xs';
-        } else {
-          btn.className = 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-300 bg-white hover:border-amber-400 text-slate-700 text-xs font-semibold transition cursor-pointer';
-        }
+        const sel = Number(btn.dataset.wager) === state.selectedWager;
+        btn.className = !unlocked ? 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed'
+          : sel ? 'wager-btn py-2.5 px-2 rounded-xl border-2 border-chipAmber bg-amber-50 text-amber-900 text-xs font-bold cursor-pointer'
+          : 'wager-btn py-2.5 px-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 text-xs font-semibold cursor-pointer';
       });
-
-      // Replay Ticket button
       const canReplay = unlocked && (isPractice || state.ticketsRemaining > 0);
       btnReplay.disabled = !canReplay;
-      btnReplayCount.textContent = isPractice ? '教學免費' : `剩 ${state.ticketsRemaining} 張`;
-      if (canReplay) {
-        btnReplay.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-medium transition cursor-pointer';
-      } else {
-        btnReplay.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium transition cursor-not-allowed';
-      }
-
-      // Confirm button
+      document.getElementById('btn-replay-count').textContent = isPractice ? '教學免費' : `剩 ${state.ticketsRemaining} 張`;
+      btnReplay.className = canReplay
+        ? 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm font-medium cursor-pointer'
+        : 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-medium cursor-not-allowed';
       const canConfirm = unlocked && state.selectedChoice !== null;
       btnConfirm.disabled = !canConfirm;
-      if (canConfirm) {
-        btnConfirm.className = 'sm:w-52 py-3.5 px-5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-bold text-sm transition cursor-pointer shadow-sm flex items-center justify-center gap-2';
-      } else {
-        btnConfirm.className = 'sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm transition cursor-not-allowed flex items-center justify-center gap-2';
-      }
-
-      elLockHint.textContent = unlocked
-        ? '兩位選手皆已抵達終點，請選擇判決與籌碼後點擊「鎖定判決與下注」(Enter)'
-        : '請完整觀看 A 與 B 接力抵達終點後再進行判決與下注';
-      elLockHint.classList.toggle('text-activeBlue', unlocked);
-      elLockHint.classList.toggle('font-medium', unlocked);
-      elLockHint.classList.toggle('text-slate-500', !unlocked);
+      btnConfirm.className = canConfirm
+        ? 'sm:w-52 py-3.5 px-5 rounded-xl bg-activeBlue hover:bg-blue-700 text-white font-bold text-sm cursor-pointer'
+        : 'sm:w-52 py-3.5 px-5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed';
     }
 
     function animateTrack(prefix, statusEl, funcName, durationMs, onComplete) {
       const fn = FUNCTIONS[funcName];
-      setStatusBadge(statusEl, '執行中 Running', 'running');
-      const startTime = performance.now();
-      updateTrackVisual(state.visual_theme, prefix, fn(0), 'running');
-
+      statusEl.textContent = '執行中';
+      const start = performance.now();
       function step(now) {
-        const elapsed = now - startTime;
-        const x = Math.min(elapsed / durationMs, 1);
-        updateTrackVisual(state.visual_theme, prefix, fn(x), 'running');
-        if (x < 1) {
-          state.animFrameId = requestAnimationFrame(step);
-        } else {
-          const actual = now - startTime;
-          updateTrackVisual(state.visual_theme, prefix, 1, 'finished');
-          setStatusBadge(statusEl, '已完成 Finished', 'finished');
-          onComplete(actual);
-        }
+        const x = Math.min((now - start) / durationMs, 1);
+        updateTrackVisual(state.visual_theme, prefix, fn(x), x < 1 ? 'running' : 'finished');
+        if (x < 1) state.animFrameId = requestAnimationFrame(step);
+        else { statusEl.textContent = '已完成'; onComplete(now - start); }
       }
       state.animFrameId = requestAnimationFrame(step);
     }
@@ -1240,179 +753,99 @@
       stopAnimation();
       const trial = state.schedule[state.currentIdx];
       if (!trial) return;
-
       if (isReplay) {
         state.replayCount += 1;
         if (trial.trial_type !== 'practice') {
           state.ticketsRemaining = Math.max(0, state.ticketsRemaining - 1);
-          elHdrTickets.textContent = state.ticketsRemaining;
+          document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
         }
       }
-
-      state.controlsUnlocked = false;
-      state.isPlaying = true;
-      updateControlStyles();
-
+      state.controlsUnlocked = false; state.isPlaying = true; updateControlStyles();
       updateTrackVisual(state.visual_theme, 'arena-a', 0, 'waiting');
       updateTrackVisual(state.visual_theme, 'arena-b', 0, 'waiting');
-      setStatusBadge(elStatusA, '待機中 Waiting', 'waiting');
-      setStatusBadge(elStatusB, '待機中 Waiting', 'waiting');
-
-      // Strict Sequential Relay: A runs 0->100%, instant A finishes -> B starts automatically
-      animateTrack('arena-a', elStatusA, trial.func_a, trial.nominal_dur_a_ms, (durA) => {
+      document.getElementById('status-a').textContent = '待機中';
+      document.getElementById('status-b').textContent = '待機中';
+      animateTrack('arena-a', document.getElementById('status-a'), trial.func_a, trial.nominal_dur_a_ms, (durA) => {
         state.actualDurA = durA;
-        animateTrack('arena-b', elStatusB, trial.func_b, trial.nominal_dur_b_ms, (durB) => {
+        animateTrack('arena-b', document.getElementById('status-b'), trial.func_b, trial.nominal_dur_b_ms, (durB) => {
           state.actualDurB = durB;
-          state.isPlaying = false;
-          state.controlsUnlocked = true;
-          state.unlockTime = performance.now();
+          state.isPlaying = false; state.controlsUnlocked = true; state.unlockTime = performance.now();
           updateControlStyles();
         });
       });
     }
 
-    function updateHeader(trial) {
-      elHdrChips.textContent = state.chips;
-      if (trial.trial_type === 'practice') {
-        const pTotal = state.schedule.filter(t => t.trial_type === 'practice').length;
-        elHdrPhase.textContent = '教學賽 Practice';
-        elHdrPhase.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-medium';
-        elHdrHeat.textContent = '熱身練習';
-        elHdrTrial.textContent = `示範 #${state.currentIdx + 1}/${pTotal}`;
-        elHdrTickets.textContent = '∞';
-      } else {
-        const heatTrials = state.schedule.filter(t => t.heat_num === trial.heat_num);
-        const pos = heatTrials.findIndex(t => t.trial_index === trial.trial_index) + 1;
-        elHdrPhase.textContent = '正式賽 Main Heat';
-        elHdrPhase.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-medium';
-        elHdrHeat.textContent = `回合 ${trial.heat_num}/${state.totalHeats}`;
-        elHdrTrial.textContent = `第 ${pos}/${heatTrials.length} 場`;
-        elHdrTickets.textContent = state.ticketsRemaining;
-      }
-    }
-
     function loadTrial(idx) {
-      state.currentIdx = idx;
-      state.selectedChoice = null;
-      state.selectedWager = 25;
-      state.selectedLevel = 'medium';
-      state.replayCount = 0;
-      state.tabBlurCount = 0;
-      state.actualDurA = 0;
-      state.actualDurB = 0;
-
+      state.currentIdx = idx; state.selectedChoice = null; state.selectedWager = 25; state.selectedLevel = 'medium';
+      state.replayCount = 0; state.tabBlurCount = 0;
       document.getElementById('neutral-overlay').classList.add('hidden');
       document.getElementById('practice-overlay').classList.add('hidden');
-
       const trial = state.schedule[idx];
-      // Reset bankroll to 500 & refill tickets at start of Heat 1
       const prev = idx > 0 ? state.schedule[idx - 1] : null;
       if (trial.trial_type !== 'practice' && (!prev || prev.trial_type === 'practice')) {
-        state.chips = INITIAL_CHIPS;
-        state.ticketsRemaining = state.ticketsPerHeat;
+        state.chips = INITIAL_CHIPS; state.ticketsRemaining = state.ticketsPerHeat;
       }
-
-      updateHeader(trial);
+      document.getElementById('hdr-chips').textContent = state.chips;
+      if (trial.trial_type === 'practice') {
+        document.getElementById('hdr-phase').textContent = '教學賽';
+        document.getElementById('hdr-trial').textContent = `示範 #${idx + 1}`;
+        document.getElementById('hdr-tickets').textContent = '∞';
+      } else {
+        document.getElementById('hdr-phase').textContent = '正式賽';
+        document.getElementById('hdr-heat').textContent = `回合 ${trial.heat_num}/${state.totalHeats}`;
+        document.getElementById('hdr-trial').textContent = `第 ${trial.trial_index} 場`;
+        document.getElementById('hdr-tickets').textContent = state.ticketsRemaining;
+      }
       showScreen('trial');
       playCurrentTrial(false);
     }
 
-    /**
-     * 7. Verdict Submission & Dual-Track Delayed Settlement
-     */
     function confirmVerdict() {
       if (!state.controlsUnlocked || !state.selectedChoice || state.screen !== 'trial') return;
       const rtMs = Math.round(performance.now() - state.unlockTime);
-      state.controlsUnlocked = false;
-      updateControlStyles();
-
+      state.controlsUnlocked = false; updateControlStyles();
       const trial = state.schedule[state.currentIdx];
       const choice = state.selectedChoice;
       const prefScore = choice === 'A' ? 1 : (choice === 'B' ? -1 : 0);
-
       let isSentinelCorrect = null;
       if (trial.trial_type === 'sentinel') {
-        const expected = trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : 'B';
-        isSentinelCorrect = choice === expected ? 1 : 0;
+        isSentinelCorrect = choice === (trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : 'B') ? 1 : 0;
       }
-
-      // Log record (practice trials kept separate from main stats but logged in CSV)
       state.records.push({
-        participant_id: state.participant_id,
-        pair_id: state.pair_id,
-        is_reversed_pair: state.is_reversed_pair,
-        mode: state.mode,
-        visual_theme: state.visual_theme,
-        heat_num: trial.heat_num,
-        trial_index: trial.trial_index,
-        trial_type: trial.trial_type,
-        func_a: trial.func_a,
-        func_b: trial.func_b,
-        nominal_dur_a_ms: trial.nominal_dur_a_ms,
-        nominal_dur_b_ms: trial.nominal_dur_b_ms,
-        actual_dur_a_ms: Number(state.actualDurA.toFixed(1)),
-        actual_dur_b_ms: Number(state.actualDurB.toFixed(1)),
-        choice: choice,
-        pref_score: prefScore,
-        confidence_level: state.selectedLevel,
-        wager_chips: state.selectedWager,
-        rt_ms: rtMs,
-        replay_count: state.replayCount,
+        submission_id: `${state.session_id}_${trial.trial_index}`,
+        participant_id: state.participant_id, pair_id: state.pair_id, is_reversed_pair: state.is_reversed_pair,
+        mode: state.mode, visual_theme: state.visual_theme, heat_num: trial.heat_num, trial_index: trial.trial_index,
+        trial_type: trial.trial_type, func_a: trial.func_a, func_b: trial.func_b,
+        nominal_dur_a_ms: trial.nominal_dur_a_ms, nominal_dur_b_ms: trial.nominal_dur_b_ms,
+        actual_dur_a_ms: Number(state.actualDurA.toFixed(1)), actual_dur_b_ms: Number(state.actualDurB.toFixed(1)),
+        choice, pref_score: prefScore, confidence_level: state.selectedLevel, wager_chips: state.selectedWager,
+        rt_ms: rtMs, replay_count: state.replayCount,
         replay_tickets_remaining: trial.trial_type === 'practice' ? state.ticketsPerHeat : state.ticketsRemaining,
-        is_sentinel_correct: isSentinelCorrect,
-        tab_blur_count: state.tabBlurCount,
-        viewport_w: window.innerWidth
+        is_sentinel_correct: isSentinelCorrect, tab_blur_count: state.tabBlurCount, viewport_w: window.innerWidth
       });
+      saveDraftToLocalStorage();
 
       if (trial.trial_type === 'practice') {
-        showPracticeFeedback(trial, choice);
+        const expected = trial.nominal_dur_a_ms < trial.nominal_dur_b_ms ? 'A' : (trial.nominal_dur_b_ms < trial.nominal_dur_a_ms ? 'B' : 'Equal');
+        const ok = choice === expected;
+        if (ok) state.chips += state.selectedWager * 2;
+        document.getElementById('practice-icon').className = `w-12 h-12 rounded-full flex items-center justify-center mb-3 text-xl font-bold ${ok ? 'bg-emerald-100 text-doneGreen' : 'bg-amber-100 text-chipAmber'}`;
+        document.getElementById('practice-icon').textContent = ok ? '✓' : '!';
+        document.getElementById('practice-title').textContent = ok ? `教學賽命中 (+${state.selectedWager * 2})` : '教學賽參考結果';
+        document.getElementById('practice-detail').textContent = `A: ${(trial.nominal_dur_a_ms/1000).toFixed(1)}s, B: ${(trial.nominal_dur_b_ms/1000).toFixed(1)}s`;
+        document.getElementById('practice-overlay').classList.remove('hidden');
       } else {
-        // Main trial (Core & Sentinel): identical neutral 700ms toast + 10 chips allowance
         state.chips += ALLOWANCE_CHIPS;
-        elHdrChips.textContent = state.chips;
+        document.getElementById('hdr-chips').textContent = state.chips;
         const overlay = document.getElementById('neutral-overlay');
         overlay.classList.remove('hidden');
-        setTimeout(() => {
-          overlay.classList.add('hidden');
-          advanceAfterTrial(trial);
-        }, 700);
+        setTimeout(() => { overlay.classList.add('hidden'); advanceAfterTrial(trial); }, 700);
       }
-    }
-
-    function showPracticeFeedback(trial, choice) {
-      const expected = trial.nominal_dur_a_ms < trial.nominal_dur_b_ms
-        ? 'A' : (trial.nominal_dur_b_ms < trial.nominal_dur_a_ms ? 'B' : 'Equal');
-      const ok = choice === expected;
-      const payout = ok ? state.selectedWager * 2 : 0;
-      state.chips += payout;
-      elHdrChips.textContent = state.chips;
-
-      const iconEl = document.getElementById('practice-icon');
-      const titleEl = document.getElementById('practice-title');
-      const detailEl = document.getElementById('practice-detail');
-
-      if (ok) {
-        iconEl.className = 'w-12 h-12 rounded-full bg-emerald-100 text-doneGreen flex items-center justify-center mb-3 text-xl font-bold';
-        iconEl.textContent = '✓';
-        titleEl.textContent = `教學賽判決命中！獲得 +${payout} 籌碼示範獎勵`;
-      } else {
-        iconEl.className = 'w-12 h-12 rounded-full bg-amber-100 text-chipAmber flex items-center justify-center mb-3 text-xl font-bold';
-        iconEl.textContent = '!';
-        titleEl.textContent = '教學賽參考結果';
-      }
-
-      const secA = (trial.nominal_dur_a_ms / 1000).toFixed(1);
-      const secB = (trial.nominal_dur_b_ms / 1000).toFixed(1);
-      const ansText = expected === 'A' ? 'A 選手較快' : (expected === 'B' ? 'B 選手較快' : '平手');
-      detailEl.textContent = `本場實際耗時：A 為 ${secA} 秒、B 為 ${secB} 秒（標準答案：${ansText}）。正式賽開始時籌碼將重設為 500，並於各回合結束後統一進行終點攝影抽檢結算。`;
-
-      document.getElementById('practice-overlay').classList.remove('hidden');
     }
 
     function advanceAfterTrial(finishedTrial) {
       const nextIdx = state.currentIdx + 1;
       const nextTrial = state.schedule[nextIdx];
-
       if (finishedTrial.trial_type !== 'practice' && (!nextTrial || nextTrial.heat_num !== finishedTrial.heat_num)) {
         showHeatAudit(finishedTrial.heat_num, !nextTrial);
         return;
@@ -1422,368 +855,139 @@
     }
 
     function showHeatAudit(heatNum, isFinalHeat) {
-      const heatSentinels = state.records.filter(r => r.heat_num === heatNum && r.trial_type === 'sentinel');
-      const hits = heatSentinels.filter(r => r.is_sentinel_correct === 1).length;
-      const total = heatSentinels.length;
+      const sents = state.records.filter(r => r.heat_num === heatNum && r.trial_type === 'sentinel');
+      const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
+      const bonus = sents.reduce((s, r) => s + (r.is_sentinel_correct === 1 ? r.wager_chips * 2 : 0), 0);
+      state.chips += bonus; state.totalBonusChips += bonus;
+      const badge = `回合 ${heatNum}：${hits === sents.length ? '鷹眼主審' : '穩健執法'}`;
+      state.badges.push(badge);
+      saveDraftToLocalStorage();
 
-      // Accurate sentinel calls earn +2 * wager_chips; missed earn 0
-      const bonus = heatSentinels.reduce((sum, r) => sum + (r.is_sentinel_correct === 1 ? r.wager_chips * 2 : 0), 0);
-      state.chips += bonus;
-      state.totalBonusChips += bonus;
-      elHdrChips.textContent = state.chips;
-
-      let badge = '穩健執法徽章';
-      if (hits === total && total > 0) {
-        badge = heatNum === 1 ? '鷹眼主審徽章' : (heatNum === 2 ? '零誤差攝影裁判' : '傳奇金哨主審');
-      } else if (hits >= Math.ceil(total / 2)) {
-        badge = '敏銳計時裁判';
-      }
-      state.badges.push(`回合 ${heatNum}：${badge}`);
-
-      document.getElementById('audit-heading').textContent = `第 ${heatNum} 回合賽事完成！`;
-      document.getElementById('audit-hit-rate').textContent = `${hits} / ${total}`;
+      document.getElementById('audit-heading').textContent = `第 ${heatNum} 回合完成！`;
+      document.getElementById('audit-hit-rate').textContent = `${hits} / ${sents.length}`;
       document.getElementById('audit-bonus').textContent = `+${bonus} 🪙`;
       document.getElementById('audit-total-chips').textContent = `${state.chips} 🪙`;
       document.getElementById('audit-badge-name').textContent = badge;
-      document.getElementById('audit-refill-note').textContent = isFinalHeat
-        ? '所有回合皆已完賽，點擊下方按鈕進入結案報告與體驗問卷。'
-        : `下一回合將自動補充 ${state.ticketsPerHeat} 張重播券 🎟️，請稍作休息 10 秒後繼續。`;
-
       const btnNext = document.getElementById('btn-next-heat');
-      btnNext.textContent = isFinalHeat ? '查看結案報告 (Final Report) →' : `進入第 ${heatNum + 1} 回合 (Start Heat ${heatNum + 1}) →`;
+      btnNext.textContent = isFinalHeat ? '查看結案報告並上傳 →' : `進入第 ${heatNum + 1} 回合 →`;
       btnNext.onclick = () => {
-        if (isFinalHeat) {
-          showDebrief();
-        } else {
-          state.ticketsRemaining = state.ticketsPerHeat;
-          loadTrial(state.currentIdx + 1);
-        }
+        if (isFinalHeat) showDebrief();
+        else { state.ticketsRemaining = state.ticketsPerHeat; loadTrial(state.currentIdx + 1); }
       };
-
       showScreen('audit');
     }
 
-    /**
-     * 8. Debrief, Researcher Diagnostics & CSV Export
-     */
-    function showDebrief() {
+    async function showDebrief() {
       showScreen('debrief');
-
-      const sentinels = state.records.filter(r => r.trial_type === 'sentinel');
-      const sentHits = sentinels.filter(r => r.is_sentinel_correct === 1).length;
-      const sentAcc = sentinels.length ? sentHits / sentinels.length : 1;
-
-      let rank = '見習計時裁判 (Junior Referee)';
-      if (sentAcc >= 0.85) rank = '國際認證金哨主審 (Grandmaster Referee)';
-      else if (sentAcc >= 0.65) rank = '資深賽道主審 (Senior Track Referee)';
-
-      document.getElementById('debrief-rank').textContent = rank;
+      const sents = state.records.filter(r => r.trial_type === 'sentinel');
+      const hits = sents.filter(r => r.is_sentinel_correct === 1).length;
+      const acc = sents.length ? hits / sents.length : 1;
+      document.getElementById('debrief-rank').textContent = acc >= 0.85 ? '國際認證金哨主審' : (acc >= 0.65 ? '資深賽道主審' : '見習計時裁判');
       document.getElementById('debrief-chips').textContent = `${state.chips} 🪙`;
-      document.getElementById('debrief-badges').innerHTML = state.badges.map(b =>
-        `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">🏅 ${b}</span>`
-      ).join('');
-
-      renderDiagnostics(sentinels, sentHits, sentAcc);
+      document.getElementById('debrief-badges').innerHTML = state.badges.map(b => `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs">🏅 ${b}</span>`).join('');
+      renderDiagnostics(sents, hits, acc);
+      await uploadToGoogleSheets({ autoFallbackCsv: true });
     }
 
-    function renderDiagnostics(sentinels, sentHits, sentAcc) {
+    function renderDiagnostics(sents, hits, acc) {
       const cores = state.records.filter(r => r.trial_type === 'core');
-      const mainTrials = state.records.filter(r => r.trial_type !== 'practice');
-
-      const totalReplaysUsed = mainTrials.reduce((s, r) => s + r.replay_count, 0);
-      const avgCoreWager = cores.length ? (cores.reduce((s, r) => s + r.wager_chips, 0) / cores.length).toFixed(1) : '-';
-      const avgSentWager = sentinels.length ? (sentinels.reduce((s, r) => s + r.wager_chips, 0) / sentinels.length).toFixed(1) : '-';
-
-      const countA = cores.filter(r => r.choice === 'A').length;
-      const countEq = cores.filter(r => r.choice === 'Equal').length;
-      const countB = cores.filter(r => r.choice === 'B').length;
-      const nCore = cores.length || 1;
-
-      document.getElementById('diag-sentinel').textContent = `${sentHits}/${sentinels.length} (${Math.round(sentAcc * 100)}%)`;
+      const main = state.records.filter(r => r.trial_type !== 'practice');
+      document.getElementById('diag-sentinel').textContent = `${hits}/${sents.length} (${Math.round(acc * 100)}%)`;
       document.getElementById('diag-chips').textContent = `+${state.totalBonusChips} / ${state.chips}`;
-      document.getElementById('diag-replays').textContent = `${totalReplaysUsed} 張`;
-      document.getElementById('diag-wager').textContent = `${avgCoreWager} / ${avgSentWager}`;
-      document.getElementById('diag-order-bias').textContent =
-        `${Math.round((countA / nCore) * 100)}% / ${Math.round((countEq / nCore) * 100)}% / ${Math.round((countB / nCore) * 100)}%`;
+      document.getElementById('diag-replays').textContent = `${main.reduce((s, r) => s + r.replay_count, 0)} 張`;
+      document.getElementById('diag-wager').textContent = cores.length ? (cores.reduce((s, r) => s + r.wager_chips, 0) / cores.length).toFixed(1) : '-';
+      const n = cores.length || 1;
+      document.getElementById('diag-order-bias').textContent = `${Math.round(cores.filter(r=>r.choice==='A').length/n*100)}% / ${Math.round(cores.filter(r=>r.choice==='Equal').length/n*100)}% / ${Math.round(cores.filter(r=>r.choice==='B').length/n*100)}%`;
 
-      // Per-function mean preference score on core trials (excluding self-pairs)
-      const stats = {};
-      FUNC_NAMES.forEach(fn => { stats[fn] = { n: 0, faster: 0, slower: 0, scoreSum: 0 }; });
+      const stats = {}; FUNC_NAMES.forEach(fn => stats[fn] = { n: 0, faster: 0, slower: 0, sum: 0 });
       cores.forEach(r => {
-        if (r.func_a !== r.func_b) {
-          stats[r.func_a].n += 1;
-          stats[r.func_b].n += 1;
-          if (r.choice === 'A') {
-            stats[r.func_a].faster += 1; stats[r.func_a].scoreSum += 1;
-            stats[r.func_b].slower += 1; stats[r.func_b].scoreSum -= 1;
-          } else if (r.choice === 'B') {
-            stats[r.func_b].faster += 1; stats[r.func_b].scoreSum += 1;
-            stats[r.func_a].slower += 1; stats[r.func_a].scoreSum -= 1;
-          }
-        }
+        if (r.func_a === r.func_b) return;
+        stats[r.func_a].n++; stats[r.func_b].n++;
+        if (r.choice === 'A') { stats[r.func_a].faster++; stats[r.func_a].sum++; stats[r.func_b].slower++; stats[r.func_b].sum--; }
+        else if (r.choice === 'B') { stats[r.func_b].faster++; stats[r.func_b].sum++; stats[r.func_a].slower++; stats[r.func_a].sum--; }
       });
-
-      const ranked = FUNC_NAMES.map(fn => {
-        const s = stats[fn];
-        const mean = s.n > 0 ? s.scoreSum / s.n : 0;
-        return { fn, ...s, mean };
-      }).sort((a, b) => b.mean - a.mean);
-
-      document.getElementById('diag-ranking-body').innerHTML = ranked.map((row, idx) => {
-        const scoreStr = row.n > 0 ? (row.mean >= 0 ? `+${row.mean.toFixed(2)}` : row.mean.toFixed(2)) : '-';
-        const scoreColor = row.mean > 0.1 ? 'text-doneGreen font-bold' : (row.mean < -0.1 ? 'text-rose-600 font-bold' : 'text-slate-700 font-medium');
-        return `
-          <tr class="hover:bg-slate-50/70">
-            <td class="py-2 px-3 text-slate-500 font-mono">#${idx + 1}</td>
-            <td class="py-2 px-3 font-semibold text-slate-800">${row.fn}</td>
-            <td class="py-2 px-3 text-right font-mono text-slate-600">${row.n}</td>
-            <td class="py-2 px-3 text-right font-mono text-doneGreen">${row.faster}</td>
-            <td class="py-2 px-3 text-right font-mono text-rose-600">${row.slower}</td>
-            <td class="py-2 px-3 text-right font-mono ${scoreColor}">${scoreStr}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function getRadioVal(name) {
-      const el = document.querySelector(`input[name="${name}"]:checked`);
-      return el ? el.value : '';
+      const ranked = FUNC_NAMES.map(fn => ({ fn, ...stats[fn], mean: stats[fn].n ? stats[fn].sum / stats[fn].n : 0 })).sort((a, b) => b.mean - a.mean);
+      document.getElementById('diag-ranking-body').innerHTML = ranked.map((row, i) => `<tr><td class="py-2 px-3">#${i+1}</td><td class="py-2 px-3 font-semibold">${row.fn}</td><td class="py-2 px-3 text-right">${row.n}</td><td class="py-2 px-3 text-right">${row.faster}</td><td class="py-2 px-3 text-right">${row.slower}</td><td class="py-2 px-3 text-right font-mono">${row.n ? row.mean.toFixed(2) : '-'}</td></tr>`).join('');
     }
 
     function downloadCSV() {
-      const uxEng = getRadioVal('ux_engagement');
-      const uxDist = getRadioVal('ux_distraction');
-      const uxBet = getRadioVal('ux_betting_focus');
-      const uxManip = getRadioVal('ux_manipulation_check');
-
-      const headers = [
-        'participant_id', 'pair_id', 'is_reversed_pair', 'mode', 'visual_theme',
-        'heat_num', 'trial_index', 'trial_type',
-        'func_a', 'func_b',
-        'nominal_dur_a_ms', 'nominal_dur_b_ms',
-        'actual_dur_a_ms', 'actual_dur_b_ms',
-        'choice', 'pref_score', 'confidence_level', 'wager_chips',
-        'rt_ms', 'replay_count', 'replay_tickets_remaining',
-        'is_sentinel_correct', 'tab_blur_count', 'viewport_w',
-        'ux_engagement', 'ux_distraction', 'ux_betting_focus', 'ux_manipulation_check'
-      ];
-
-      const esc = (v) => {
-        if (v === null || v === undefined) return '';
-        const s = String(v);
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-
+      const payload = buildPayload();
+      const s = payload.session;
+      const headers = ['submission_id','session_id','participant_id','pair_id','is_reversed_pair','mode','visual_theme','heat_num','trial_index','trial_type','func_a','func_b','nominal_dur_a_ms','nominal_dur_b_ms','actual_dur_a_ms','actual_dur_b_ms','choice','pref_score','confidence_level','wager_chips','rt_ms','replay_count','replay_tickets_remaining','is_sentinel_correct','tab_blur_count','viewport_w','ux_engagement','ux_distraction','ux_betting_focus','ux_manipulation_check'];
+      const esc = (v) => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : String(v);
       const rows = [headers.join(',')];
-      state.records.forEach(r => {
-        const line = [
-          r.participant_id, r.pair_id, r.is_reversed_pair, r.mode, r.visual_theme,
-          r.heat_num, r.trial_index, r.trial_type,
-          r.func_a, r.func_b,
-          r.nominal_dur_a_ms, r.nominal_dur_b_ms,
-          r.actual_dur_a_ms, r.actual_dur_b_ms,
-          r.choice, r.pref_score, r.confidence_level, r.wager_chips,
-          r.rt_ms, r.replay_count, r.replay_tickets_remaining,
-          r.is_sentinel_correct === null ? '' : r.is_sentinel_correct,
-          r.tab_blur_count, r.viewport_w,
-          uxEng, uxDist, uxBet, uxManip
-        ];
-        rows.push(line.map(esc).join(','));
-      });
-
+      state.records.forEach(r => rows.push([r.submission_id,payload.session_id,r.participant_id,r.pair_id,r.is_reversed_pair,r.mode,r.visual_theme,r.heat_num,r.trial_index,r.trial_type,r.func_a,r.func_b,r.nominal_dur_a_ms,r.nominal_dur_b_ms,r.actual_dur_a_ms,r.actual_dur_b_ms,r.choice,r.pref_score,r.confidence_level,r.wager_chips,r.rt_ms,r.replay_count,r.replay_tickets_remaining,r.is_sentinel_correct??'',r.tab_blur_count,r.viewport_w,s.ux_engagement,s.ux_distraction,s.ux_betting_focus,s.ux_manipulation_check].map(esc).join(',')));
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Relay_Betting_${state.participant_id}_${state.pair_id}_${state.visual_theme}_${state.mode}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = `Relay_${state.participant_id}_${state.session_id}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
 
-    /**
-     * 9. Curve & Theme Sandbox Modal (with Live SVG Plot)
-     */
+    // ==================== SANDBOX & EVENTS ====================
     function initSandbox() {
-      const selFunc = document.getElementById('sb-func');
-      const selTheme = document.getElementById('sb-theme');
-      const svgPlot = document.getElementById('sb-svg-plot');
-      const trackHost = document.getElementById('sb-track-container');
-
-      FUNC_NAMES.forEach(fn => selFunc.add(new Option(fn, fn)));
-      selFunc.value = 'Fast Power';
-
-      function renderPlot(funcName, dotX = 0) {
-        const fn = FUNCTIONS[funcName];
-        const padL = 28, padR = 14, padT = 14, padB = 24;
-        const w = 220 - padL - padR;
-        const h = 150 - padT - padB;
-
-        const pts = [];
-        for (let i = 0; i <= 100; i++) {
-          const x = i / 100;
-          const y = Math.max(0, Math.min(1, fn(x)));
-          pts.push(`${(padL + x * w).toFixed(1)},${(padT + (1 - y) * h).toFixed(1)}`);
-        }
-
-        const dx = padL + dotX * w;
-        const dy = padT + (1 - Math.max(0, Math.min(1, fn(dotX)))) * h;
-
-        svgPlot.innerHTML = `
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#94A3B8" stroke-width="1"/>
-          <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#94A3B8" stroke-width="1"/>
-          <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT}" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="${pts.join(' ')}"/>
-          <circle id="sb-plot-dot" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
-          <text x="${padL + w / 2}" y="144" text-anchor="middle" font-size="9" fill="#64748B">Actual Progress (x)</text>
-          <text x="10" y="${padT + h / 2}" text-anchor="middle" font-size="9" fill="#64748B" transform="rotate(-90 10 ${padT + h / 2})">f(x)</text>
-        `;
-      }
-
-      function resetSandbox() {
+      const selFunc = document.getElementById('sb-func'), selTheme = document.getElementById('sb-theme'), svg = document.getElementById('sb-svg-plot'), host = document.getElementById('sb-track-container');
+      FUNC_NAMES.forEach(fn => selFunc.add(new Option(fn, fn))); selFunc.value = 'Fast Power';
+      const redraw = () => {
         if (state.sbAnimId) cancelAnimationFrame(state.sbAnimId);
-        state.sbAnimId = null;
-        const theme = selTheme.value;
-        const fnName = selFunc.value;
+        const fnName = selFunc.value, theme = selTheme.value, fn = FUNCTIONS[fnName];
         document.getElementById('sb-func-title').textContent = fnName;
         document.getElementById('sb-func-eq').textContent = FUNC_EQ_TEXT[fnName];
-        document.getElementById('sb-status').textContent = '待機中 Waiting';
-        trackHost.innerHTML = buildTrackHTML(theme, 'sb');
-        updateTrackVisual(theme, 'sb', 0, 'waiting');
-        renderPlot(fnName, 0);
-      }
-
-      selFunc.addEventListener('change', resetSandbox);
-      selTheme.addEventListener('change', resetSandbox);
-
-      document.getElementById('btn-open-sandbox').addEventListener('click', () => {
-        selTheme.value = document.querySelector('input[name="visual-theme"]:checked').value;
-        resetSandbox();
-        document.getElementById('modal-sandbox').classList.remove('hidden');
-      });
-      document.getElementById('btn-close-sandbox').addEventListener('click', () => {
-        if (state.sbAnimId) cancelAnimationFrame(state.sbAnimId);
-        document.getElementById('modal-sandbox').classList.add('hidden');
-      });
-      document.getElementById('btn-sb-reset').addEventListener('click', resetSandbox);
-
+        const pts = Array.from({ length: 101 }, (_, i) => `${28 + (i/100)*178},${126 - Math.max(0,Math.min(1,fn(i/100)))*112}`).join(' ');
+        svg.innerHTML = `<line x1="28" y1="14" x2="28" y2="126" stroke="#94A3B8"/><line x1="28" y1="126" x2="206" y2="126" stroke="#94A3B8"/><polyline fill="none" stroke="#2563EB" stroke-width="2" points="${pts}"/><circle id="sb-dot" cx="28" cy="126" r="4" fill="#D97706"/>`;
+        host.innerHTML = buildTrackHTML(theme, 'sb'); updateTrackVisual(theme, 'sb', 0, 'waiting');
+      };
+      selFunc.addEventListener('change', redraw); selTheme.addEventListener('change', redraw);
+      document.getElementById('btn-open-sandbox').addEventListener('click', () => { redraw(); document.getElementById('modal-sandbox').classList.remove('hidden'); });
+      document.getElementById('btn-close-sandbox').addEventListener('click', () => { if (state.sbAnimId) cancelAnimationFrame(state.sbAnimId); document.getElementById('modal-sandbox').classList.add('hidden'); });
+      document.getElementById('btn-sb-reset').addEventListener('click', redraw);
       document.getElementById('btn-sb-play').addEventListener('click', () => {
-        resetSandbox();
-        const theme = selTheme.value;
-        const fnName = selFunc.value;
-        const fn = FUNCTIONS[fnName];
-        const statusEl = document.getElementById('sb-status');
-        statusEl.textContent = '執行中 Running';
-
-        const start = performance.now();
-        function step(now) {
-          const x = Math.min((now - start) / BASELINE_MS, 1);
-          const y = Math.max(0, Math.min(1, fn(x)));
+        redraw();
+        const fn = FUNCTIONS[selFunc.value], theme = selTheme.value, start = performance.now();
+        const step = (now) => {
+          const x = Math.min((now - start) / BASELINE_MS, 1), y = Math.max(0, Math.min(1, fn(x)));
           updateTrackVisual(theme, 'sb', y, x < 1 ? 'running' : 'finished');
-
-          const dot = document.getElementById('sb-plot-dot');
-          if (dot) {
-            dot.setAttribute('cx', (28 + x * 178).toFixed(1));
-            dot.setAttribute('cy', (14 + (1 - y) * 112).toFixed(1));
-          }
-
-          if (x < 1) {
-            state.sbAnimId = requestAnimationFrame(step);
-          } else {
-            statusEl.textContent = '已完成 Finished';
-            state.sbAnimId = null;
-          }
-        }
+          const dot = document.getElementById('sb-dot'); if (dot) { dot.setAttribute('cx', 28 + x*178); dot.setAttribute('cy', 126 - y*112); }
+          if (x < 1) state.sbAnimId = requestAnimationFrame(step);
+        };
         state.sbAnimId = requestAnimationFrame(step);
       });
     }
 
-    /**
-     * 10. Event Bindings & Keyboard Shortcuts
-     */
     document.getElementById('btn-start-exp').addEventListener('click', () => {
       state.participant_id = document.getElementById('input-pid').value.trim() || 'P01';
       state.pair_id = document.getElementById('input-pairid').value.trim() || 'G01';
       state.is_reversed_pair = Number(document.getElementById('select-order').value);
       state.mode = document.querySelector('input[name="exp-mode"]:checked').value;
       state.visual_theme = document.querySelector('input[name="visual-theme"]:checked').value;
+      state.session_id = `${state.participant_id}_${Date.now()}`;
       state.totalHeats = state.mode === 'demo' ? 2 : 3;
       state.ticketsPerHeat = state.mode === 'demo' ? 3 : 5;
       state.ticketsRemaining = state.ticketsPerHeat;
-      state.chips = INITIAL_CHIPS;
-      state.totalBonusChips = 0;
-      state.badges = [];
-      state.records = [];
+      state.chips = INITIAL_CHIPS; state.totalBonusChips = 0; state.badges = []; state.records = []; state.uploadedOnce = false;
       state.schedule = generateSchedule(state.pair_id, state.is_reversed_pair, state.mode);
-
-      // Build dual tracks for selected theme
       const meta = THEME_META[state.visual_theme];
       document.getElementById('arena-theme-label').textContent = meta.title;
-      document.getElementById('label-a').textContent = meta.unitA;
-      document.getElementById('label-b').textContent = meta.unitB;
+      document.getElementById('label-a').textContent = meta.unitA; document.getElementById('label-b').textContent = meta.unitB;
       document.getElementById('track-container-a').innerHTML = buildTrackHTML(state.visual_theme, 'arena-a');
       document.getElementById('track-container-b').innerHTML = buildTrackHTML(state.visual_theme, 'arena-b');
-
       loadTrial(0);
     });
 
-    verdictButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!state.controlsUnlocked) return;
-        state.selectedChoice = btn.dataset.choice;
-        updateControlStyles();
-      });
-    });
-
-    wagerButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!state.controlsUnlocked) return;
-        state.selectedWager = Number(btn.dataset.wager);
-        state.selectedLevel = btn.dataset.level;
-        updateControlStyles();
-      });
-    });
-
-    btnReplay.addEventListener('click', () => {
-      if (!state.controlsUnlocked || btnReplay.disabled) return;
-      playCurrentTrial(true);
-    });
-
+    verdictButtons.forEach(btn => btn.addEventListener('click', () => { if (state.controlsUnlocked) { state.selectedChoice = btn.dataset.choice; updateControlStyles(); } }));
+    wagerButtons.forEach(btn => btn.addEventListener('click', () => { if (state.controlsUnlocked) { state.selectedWager = Number(btn.dataset.wager); state.selectedLevel = btn.dataset.level; updateControlStyles(); } }));
+    btnReplay.addEventListener('click', () => { if (state.controlsUnlocked && !btnReplay.disabled) playCurrentTrial(true); });
     btnConfirm.addEventListener('click', confirmVerdict);
-
-    document.getElementById('btn-practice-next').addEventListener('click', () => {
-      document.getElementById('practice-overlay').classList.add('hidden');
-      advanceAfterTrial(state.schedule[state.currentIdx]);
-    });
-
+    document.getElementById('btn-practice-next').addEventListener('click', () => { document.getElementById('practice-overlay').classList.add('hidden'); advanceAfterTrial(state.schedule[state.currentIdx]); });
     document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
+    document.getElementById('btn-submit-cloud').addEventListener('click', () => uploadToGoogleSheets({ autoFallbackCsv: false }));
+    document.getElementById('btn-retry-upload').addEventListener('click', () => uploadToGoogleSheets({ autoFallbackCsv: false }));
+    document.getElementById('btn-restart').addEventListener('click', () => { stopAnimation(); showScreen('start'); });
 
-    document.getElementById('btn-restart').addEventListener('click', () => {
-      stopAnimation();
-      document.querySelectorAll('input[name^="ux_"]').forEach(r => { r.checked = false; });
-      showScreen('start');
+    window.addEventListener('beforeunload', (e) => {
+      if (state.screen === 'trial' && state.records.length > 0 && !state.uploadedOnce) { e.preventDefault(); e.returnValue = ''; }
     });
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (state.screen !== 'trial') return;
-      const pOpen = !document.getElementById('practice-overlay').classList.contains('hidden');
-      const nOpen = !document.getElementById('neutral-overlay').classList.contains('hidden');
-      if (pOpen || nOpen || !state.controlsUnlocked) return;
-
-      if (e.key === 'ArrowLeft') { e.preventDefault(); state.selectedChoice = 'A'; updateControlStyles(); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); state.selectedChoice = 'Equal'; updateControlStyles(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); state.selectedChoice = 'B'; updateControlStyles(); }
-      else if (e.key === '1') { state.selectedWager = 10; state.selectedLevel = 'low'; updateControlStyles(); }
-      else if (e.key === '2') { state.selectedWager = 25; state.selectedLevel = 'medium'; updateControlStyles(); }
-      else if (e.key === '3') { state.selectedWager = 50; state.selectedLevel = 'high'; updateControlStyles(); }
-      else if (e.key === 'r' || e.key === 'R') {
-        if (!btnReplay.disabled) { e.preventDefault(); playCurrentTrial(true); }
-      } else if (e.key === 'Enter') {
-        if (state.selectedChoice !== null) { e.preventDefault(); confirmVerdict(); }
-      }
-    });
+    window.addEventListener('resize', () => document.getElementById('viewport-warning').classList.toggle('hidden', window.innerWidth >= 760));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'trial' && state.isPlaying) state.tabBlurCount += 1; });
 
     initSandbox();
   </script>
